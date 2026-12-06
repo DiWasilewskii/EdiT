@@ -1578,3 +1578,36 @@ body.vik-7-9 .helper__btn { animation: none; }
 .coord-sim__msg.is-right { color: var(--leaf); }
 .coord-sim__msg.is-wrong { color: var(--wrong); }
 .table-wrap > .sample { margin: 6px 0 22px; }
+
+/* ---------- «Порядок»: рядки перетягують мишею або пальцем ---------- */
+.order-item {
+  cursor: grab;
+  touch-action: none;          /* палець тягне рядок, а не прокручує сторінку */
+  user-select: none;
+  -webkit-user-select: none;
+  position: relative;
+  transition: box-shadow .15s ease;
+}
+.order-item__text { min-width: 0; overflow-wrap: anywhere; }
+.order-item__grip {
+  flex: 0 0 auto;
+  font-size: 1.4rem;
+  line-height: 1;
+  color: rgba(31, 58, 43, .45);
+  padding: 0 2px;
+}
+.order-item:focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+.order-item.is-dragging {
+  z-index: 5;
+  cursor: grabbing;
+  border-color: var(--orange);
+  box-shadow: 0 14px 28px -10px rgba(31, 58, 43, .45);
+}
+.order-item.is-dragging { transition: none !important; }
+.order-list.is-sorting .order-item:not(.is-dragging) { transition: none; }
+.order-list.is-done .order-item { cursor: default; touch-action: auto; }
+.order-list.is-done .order-item__grip { visibility: hidden; }
+
+/* Завдання тренажера: текст одним рядком, що переноситься */
+.calc-goals li { align-items: flex-start; }
+.calc-goals__text { flex: 1; min-width: 0; }

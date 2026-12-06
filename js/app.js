@@ -938,33 +938,84 @@
 
     /* Розстав у правильному порядку (кнопки ↑ ↓) */
     "порядок": function (с, el, готово) {
-      let список = перемішати(с.елементи.map(function (е, і) { return { текст: е, і: і }; }));
+      // Рядки перетягують мишею або пальцем; з клавіатури — стрілками ↑ ↓ на виділеному рядку
+      const список = перемішати(с.елементи.map(function (е, і) { return { текст: е, і: і }; }));
       el.innerHTML = заголовокВправи(с) +
-        '<p class="slide__hint">Пересувай рядки кнопками ↑ і ↓, а потім натисни «Перевірити».</p>' +
-        '<ol class="order-list"></ol>' +
+        '<p class="slide__hint">Перетягуй рядки мишею або пальцем, щоб поставити їх у правильному порядку, а потім натисни «Перевірити».</p>' +
+        '<ol class="order-list">' + список.map(function (е, поз) {
+          return '<li class="order-item" tabindex="0" data-i="' + е.і + '">' +
+            '<span class="order-item__num">' + (поз + 1) + "</span>" +
+            '<span class="order-item__text">' + е.текст + "</span>" +
+            '<span class="order-item__grip" aria-hidden="true">⠿</span></li>';
+        }).join("") + "</ol>" +
         '<div class="ex-actions"><button type="button" class="btn btn--orange" data-check>Перевірити</button></div>' +
         '<p class="feedback" aria-live="polite"></p>';
       const ol = el.querySelector(".order-list");
       const відгук = el.querySelector(".feedback");
       let завершено = false;
 
-      function намалювати() {
-        ol.innerHTML = список.map(function (е, поз) {
-          return '<li class="order-item" data-i="' + е.і + '"><span class="order-item__num">' + (поз + 1) + "</span>" +
-            '<span class="order-item__text">' + е.текст + "</span>" +
-            '<span class="order-item__btns"><button type="button" data-move="-1" aria-label="Вище"' + (поз === 0 || завершено ? " disabled" : "") + ">↑</button>" +
-            '<button type="button" data-move="1" aria-label="Нижче"' + (поз === список.length - 1 || завершено ? " disabled" : "") + ">↓</button></span></li>";
-        }).join("");
-        ol.querySelectorAll("[data-move]").forEach(function (б, k) {
-          б.addEventListener("click", function () {
-            const поз = Math.floor(k / 2);
-            const нова = поз + Number(б.dataset.move);
-            const т = список[поз]; список[поз] = список[нова]; список[нова] = т;
-            намалювати();
-          });
+      function пронумерувати() {
+        ol.querySelectorAll(".order-item").forEach(function (li, поз) {
+          li.querySelector(".order-item__num").textContent = поз + 1;
+          li.classList.remove("is-right", "is-wrong");
         });
       }
-      намалювати();
+      function проміжок() { return parseFloat(getComputedStyle(ol).rowGap) || 8; }
+
+      // Перетягування (Pointer Events — однаково для миші й дотику)
+      let тягнемо = null;
+      ol.addEventListener("pointerdown", function (e) {
+        const li = e.target.closest(".order-item");
+        if (!li || завершено || (e.pointerType === "mouse" && e.button !== 0)) return;
+        e.preventDefault();
+        тягнемо = { li: li, початокY: e.clientY, id: e.pointerId };
+        try { li.setPointerCapture(e.pointerId); } catch (_) { /* старий браузер — тягнемо без захоплення */ }
+        li.classList.add("is-dragging");
+        ol.classList.add("is-sorting");
+      });
+      ol.addEventListener("pointermove", function (e) {
+        if (!тягнемо || e.pointerId !== тягнемо.id) return;
+        const li = тягнемо.li;
+        // Рахуємо за offsetTop (без transform і анімацій): де центр рядка зараз
+        // (у циклі — щоб швидкий рух перескакував одразу кілька рядків)
+        for (let кроків = 0; кроків < 50; кроків++) {
+          const центр = li.offsetTop + (e.clientY - тягнемо.початокY) + li.offsetHeight / 2;
+          const наступний = li.nextElementSibling, попередній = li.previousElementSibling;
+          if (наступний && центр > наступний.offsetTop + наступний.offsetHeight / 2) {
+            тягнемо.початокY += наступний.offsetHeight + проміжок();
+            ol.insertBefore(наступний, li);
+          } else if (попередній && центр < попередній.offsetTop + попередній.offsetHeight / 2) {
+            тягнемо.початокY -= попередній.offsetHeight + проміжок();
+            ol.insertBefore(li, попередній);
+          } else break;
+        }
+        li.style.transform = "translateY(" + (e.clientY - тягнемо.початокY) + "px)";
+        // Біля краю екрана — прокручуємо сторінку
+        const край = 90, верх = 170;
+        if (e.clientY > window.innerHeight - край) { window.scrollBy(0, 12); тягнемо.початокY -= 12; }
+        else if (e.clientY < верх) { window.scrollBy(0, -12); тягнемо.початокY += 12; }
+      });
+      function відпустити(e) {
+        if (!тягнемо || e.pointerId !== тягнемо.id) return;
+        тягнемо.li.style.transform = "";
+        тягнемо.li.classList.remove("is-dragging");
+        ol.classList.remove("is-sorting");
+        тягнемо = null;
+        пронумерувати();
+      }
+      ol.addEventListener("pointerup", відпустити);
+      ol.addEventListener("pointercancel", відпустити);
+
+      // Клавіатура: стрілки пересувають виділений рядок
+      ol.addEventListener("keydown", function (e) {
+        const li = e.target.closest(".order-item");
+        if (!li || завершено || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
+        e.preventDefault();
+        if (e.key === "ArrowUp" && li.previousElementSibling) ol.insertBefore(li, li.previousElementSibling);
+        else if (e.key === "ArrowDown" && li.nextElementSibling) ol.insertBefore(li.nextElementSibling, li);
+        li.focus();
+        пронумерувати();
+      });
 
       el.querySelector("[data-check]").addEventListener("click", function () {
         let помилок = 0;
@@ -976,8 +1027,8 @@
         });
         if (!помилок) {
           завершено = true;
-          намалювати();
-          ol.querySelectorAll(".order-item").forEach(function (li) { li.classList.add("is-right"); });
+          ol.classList.add("is-done");
+          ol.querySelectorAll(".order-item").forEach(function (li) { li.classList.add("is-right"); li.removeAttribute("tabindex"); });
           el.querySelector("[data-check]").disabled = true;
           відгук.className = "feedback feedback--right";
           відгук.textContent = "Порядок правильний! 🎉";
@@ -1393,7 +1444,7 @@
 
       el.innerHTML = '<p class="slide__kind">' + ui("puzzle") + " Вправа</p><h3>" + (с.завдання || "") + "</h3>" +
         (цілі.length ? '<ul class="calc-goals">' + цілі.map(function (ц, і) {
-          return '<li data-g="' + і + '"><span class="calc-goals__box" aria-hidden="true"></span>' + ц.текст + "</li>";
+          return '<li data-g="' + і + '"><span class="calc-goals__box" aria-hidden="true"></span><span class="calc-goals__text">' + ц.текст + "</span></li>";
         }).join("") + "</ul>" : "") +
         '<div class="calc-sim">' +
           '<div class="calc-sim__app" role="group" aria-label="Калькулятор">' +
