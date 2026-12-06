@@ -1370,3 +1370,147 @@ body.vik-7-9 .helper__btn { animation: none; }
 @media (max-width: 520px) {
   .footer .footer__inner { padding-right: 0; }   /* лого й YouTube по центру — Тайгер у кутку їм не заважає */
 }
+
+/* =====================================================================
+   ТЕРМІНИ З ПОЯСНЕННЯМ ТАЙГЕРА ({{…}} у текстах теми) і «Словничок»
+   ===================================================================== */
+.term {
+  cursor: help;
+  border-bottom: 2px dotted var(--orange);
+  border-radius: 3px;
+  transition: background .15s ease;
+}
+.term:hover { background: rgba(232, 115, 28, .14); }
+.term:focus-visible { outline: 3px solid var(--jungle); outline-offset: 2px; }
+.term code { cursor: help; }
+
+.glossary {
+  margin: 0 0 18px;
+  padding: 14px 16px;
+  border: 2px dashed var(--savanna);
+  border-radius: var(--radius);
+  background: rgba(242, 233, 214, .5);
+}
+.glossary__hint { display: flex; gap: 12px; align-items: center; margin: 0 0 10px; }
+.glossary__pic { flex: 0 0 54px; width: 54px; height: 54px; display: inline-block; }
+.glossary__pic svg { width: 100%; height: 100%; }
+.glossary__list { display: flex; flex-wrap: wrap; gap: 8px; }
+.glossary__list .term {
+  padding: 4px 12px;
+  border: 2px solid var(--savanna);
+  border-radius: 999px;
+  background: #fff;
+  font: 700 .9rem Consolas, "Cascadia Mono", "Courier New", monospace;
+  color: var(--jungle);
+}
+.glossary__list .term:hover { border-color: var(--orange); background: #fff; }
+
+/* Назва терміна у віконці Тайгера */
+.helper__term {
+  display: block;
+  margin-bottom: 4px;
+  font: 800 1.05rem Consolas, "Cascadia Mono", "Courier New", monospace;
+  color: var(--orange-dark);
+}
+
+/* ---------- Блоки коду, маленькі таблиці, кроки «1 → 2 → 3» ---------- */
+.code-block {
+  margin: 10px 0 14px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  background: #1F2A24;
+  color: #E9F2EA;
+  font: 600 .9rem/1.55 Consolas, "Cascadia Mono", "Courier New", monospace;
+  overflow-x: auto;
+  white-space: pre;
+  tab-size: 4;
+}
+.code-block code { padding: 0; background: none; color: inherit; font: inherit; overflow-wrap: normal; }
+.code-block .c-com { color: #9FC79A; font-style: italic; }
+.mini-table { border-collapse: collapse; margin: 10px 0 14px; font-size: .95em; }
+.mini-table th, .mini-table td { padding: 6px 12px; border: 1px solid var(--savanna); text-align: left; vertical-align: top; }
+.mini-table thead th { background: var(--savanna-lt); }
+.table-wrap { overflow-x: auto; }
+.callout {
+  margin: 12px 0;
+  padding: 12px 16px;
+  border-left: 5px solid var(--orange);
+  border-radius: 10px;
+  background: rgba(232, 115, 28, .08);
+}
+.callout--warn { border-left-color: var(--wrong); background: rgba(168, 67, 42, .08); }
+.callout p { margin: 0 0 6px; }
+.callout p:last-child { margin-bottom: 0; }
+
+/* ---------- Готовий код-зразок (розкривається) ---------- */
+.sample { margin-top: 16px; border: 2px solid var(--savanna); border-radius: var(--radius); background: #fff; }
+.sample summary { padding: 12px 16px; font-weight: 800; cursor: pointer; color: var(--jungle); }
+.sample[open] summary { border-bottom: 2px solid var(--savanna); }
+.sample__tip { margin: 12px 16px 0; }
+.sample__box { position: relative; padding: 4px 16px 12px; }
+.sample__copy { position: absolute; top: 18px; right: 28px; padding: 4px 12px; font-size: .8rem; background: #fff; }
+
+/* ---------- Калькулятор-тренажер ---------- */
+.calc-goals { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 6px; }
+.calc-goals li { display: flex; gap: 10px; align-items: center; }
+.calc-goals__box {
+  flex: 0 0 22px; height: 22px; border: 2px solid var(--leaf); border-radius: 6px; background: #fff;
+  display: inline-flex; align-items: center; justify-content: center; font-weight: 900; color: #fff;
+}
+.calc-goals li.is-done { color: var(--leaf); font-weight: 700; }
+.calc-goals li.is-done .calc-goals__box { background: var(--leaf); }
+.calc-goals li.is-done .calc-goals__box::after { content: "✓"; }
+
+.calc-sim { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.calc-sim__app {
+  flex: 0 0 236px;
+  padding: 0 0 14px;
+  border: 1px solid #b9b9b9;
+  border-radius: 8px;
+  background: #F0F0F0;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .35);
+  overflow: hidden;
+}
+.calc-sim__title { display: flex; justify-content: space-between; padding: 6px 10px; background: #fff; font-size: .8rem; color: #444; }
+.calc-sim__ent {
+  margin: 12px 14px;
+  height: 38px;
+  padding: 0 8px;
+  border: 1px solid #7a7a7a;
+  background: #fff;
+  font: 600 1.15rem/38px Consolas, "Courier New", monospace;
+  text-align: right;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.calc-sim__keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; padding: 0 14px; }
+.calc-sim__key {
+  height: 40px;
+  border: 1px solid #adadad;
+  border-radius: 3px;
+  background: #E1E1E1;
+  font: 700 1.05rem Consolas, "Courier New", monospace;
+  cursor: pointer;
+}
+.calc-sim__key:hover { background: #E5F1FB; border-color: #0078D7; }
+.calc-sim__key:active { transform: translateY(1px); }
+.calc-sim__key:focus-visible { outline: 3px solid var(--orange); outline-offset: 1px; }
+.calc-sim__key--wide { grid-column: span 2; }
+.calc-sim__key--op { background: #FCE6D3; }
+.calc-sim__key--eq { background: #DDEBD3; }
+.calc-sim__key--c { background: #F3D9D2; }
+.calc-sim__brain { flex: 1 1 300px; min-width: 0; }
+.calc-sim__label { margin: 0 0 4px; font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--leaf); }
+.calc-sim__event { margin: 0 0 8px; min-height: 3em; }
+.calc-sim__code { margin-top: 0; font-size: .82rem; }
+.calc-sim__code .code-line { display: inline-block; min-width: 100%; opacity: .45; }
+.calc-sim__code .code-line--так { opacity: 1; background: rgba(159, 199, 154, .22); }
+.calc-sim__code .code-line--помилка { opacity: 1; background: rgba(232, 90, 60, .45); }
+.calc-sim__vars td[data-v] { font-family: Consolas, "Courier New", monospace; font-weight: 700; white-space: pre; }
+.calc-sim__note { font-size: .82rem; color: #5c5a55; }
+.calc-sim__log { margin: 0; padding-left: 22px; font: .85rem Consolas, "Courier New", monospace; }
+.calc-sim__log li:first-child { font-weight: 700; }
+.calc-sim__log li.is-error { color: var(--wrong); }
+@media (max-width: 520px) {
+  .calc-sim__app { flex-basis: 100%; }
+}
