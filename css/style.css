@@ -1559,3 +1559,22 @@ body.vik-7-9 .helper__btn { animation: none; }
   .place-sim__win { margin: 0 auto; }
   .place-sim__row { white-space: normal; line-height: 2.1; }
 }
+
+/* ---------- Вправа «Координати у вікні» ---------- */
+.coord-sim__area { cursor: crosshair; }
+.coord-sim__dot {
+  position: absolute;
+  width: 14px; height: 14px;
+  margin: -7px 0 0 -7px;
+  border-radius: 50%;
+  border: 2px solid #fff;
+  box-shadow: 0 0 0 2px rgba(0,0,0,.25);
+  pointer-events: none;
+}
+.coord-sim__dot.is-right { background: var(--leaf); }
+.coord-sim__dot.is-wrong { background: var(--wrong); }
+.coord-sim__task { font-size: 1.05rem; margin: 0 0 8px; }
+.coord-sim__msg { min-height: 1.5em; margin: 0 0 12px; font-weight: 700; }
+.coord-sim__msg.is-right { color: var(--leaf); }
+.coord-sim__msg.is-wrong { color: var(--wrong); }
+.table-wrap > .sample { margin: 6px 0 22px; }
