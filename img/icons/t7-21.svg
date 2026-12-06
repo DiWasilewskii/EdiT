@@ -10,9 +10,8 @@
   stroke-linejoin="round"
 >
   <path stroke="none" d="M0 0h24v24H0z" fill="none" />
-  <path d="M4 7l8 -4l8 4v10l-8 4l-8 -4z" />
-  <path d="M4 7l8 4l8 -4" />
-  <path d="M12 11v10" />
-  <path d="M7 13.5l3 3" />
-  <path d="M10 13.5l-3 3" />
+  <path d="M12 3v6" />
+  <path d="M12 9l-6 6v6" />
+  <path d="M12 9l6 6v6" />
+  <path d="M9 6l3 -3l3 3" />
 </svg>
