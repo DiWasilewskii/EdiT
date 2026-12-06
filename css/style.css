@@ -1514,3 +1514,48 @@ body.vik-7-9 .helper__btn { animation: none; }
 @media (max-width: 520px) {
   .calc-sim__app { flex-basis: 100%; }
 }
+
+/* ---------- Вправа «Розміщення кнопок» (place) ---------- */
+.place-sim { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.place-sim__win {
+  flex: 0 0 auto;
+  border: 1px solid #b9b9b9;
+  border-radius: 8px;
+  background: #F0F0F0;
+  box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .35);
+  overflow: hidden;
+}
+.place-sim__xy { font: 700 .8rem Consolas, "Courier New", monospace; color: var(--orange-dark); }
+.place-sim__area {
+  position: relative;
+  cursor: crosshair;
+  background-color: #F0F0F0;
+  background-image: linear-gradient(rgba(0,0,0,.06) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,.06) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+.place-sim__el {
+  position: absolute;
+  box-sizing: border-box;
+  display: flex; align-items: center; justify-content: center;
+  font: 700 1rem Consolas, "Courier New", monospace;
+  border-radius: 3px;
+  pointer-events: none;
+}
+.place-sim__el--ready { background: #E1E1E1; border: 1px solid #adadad; }
+.place-sim__el--entry { background: #fff; border: 1px solid #7a7a7a; }
+.place-sim__el--ghost { border: 2px dashed var(--orange); color: var(--orange-dark); background: rgba(232, 115, 28, .06); }
+.place-sim__el--ghost::after { content: "?"; position: absolute; top: 1px; right: 4px; font-size: .7rem; }
+.place-sim__el--placed { border: 2px solid; }
+.place-sim__el--placed.is-right { background: #DDEBD3; border-color: var(--leaf); }
+.place-sim__el--placed.is-wrong { background: #F3D9D2; border-color: var(--wrong); }
+.place-sim__code { flex: 1 1 300px; min-width: 0; }
+.place-sim__todo { white-space: normal; }
+.place-sim__row { padding: 4px 6px; border-radius: 6px; white-space: nowrap; }
+.place-sim__row .blk-input { width: 4.2em; margin: 0 2px; font: inherit; color: var(--text); }
+.place-sim__row.is-right { background: rgba(159, 199, 154, .3); }
+.place-sim__row.is-wrong { background: rgba(232, 90, 60, .35); }
+.place-sim__msgs { margin: 10px 0 0; padding-left: 20px; }
+@media (max-width: 520px) {
+  .place-sim__win { margin: 0 auto; }
+  .place-sim__row { white-space: normal; line-height: 2.1; }
+}

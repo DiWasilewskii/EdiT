@@ -1207,8 +1207,92 @@
       });
     },
 
-    /* Калькулятор-тренажер (8 клас, тема 15): справжній калькулятор, як у
-       підручнику, але «прозорий» — після кожного натискання видно подію,
+    /* Розміщення кнопок у вікні методом place (8 клас, тема 15).
+       Учень вписує x і y для кожної кнопки, натискає «Запустити» — і бачить,
+       куди вона стала. Пунктиром показано, де кнопка має бути.
+       Над вікном видно координати курсора — так легше зрозуміти, як рахують x і y.
+       { тип: "розміщення", завдання: "...", ширина: 260, висота: 380,
+         готові: [{ імя: "BC", текст: "C", x: 20, y: 80, w: 100, h: 40 }, ...],   ← поле: true — текстове поле
+         цілі:   [{ імя: "B8", текст: "8", x: 80, y: 140, w: 40, h: 40 }, ...] } */
+    "розміщення": function (с, el, готово) {
+      const W = с.ширина || 260, H = с.висота || 380;
+      const готові = с.готові || [], цілі = с.цілі || [];
+      function рамка(е, клас) {
+        return '<span class="place-sim__el ' + клас + (е.поле ? " place-sim__el--entry" : "") + '" style="left:' + е.x + "px;top:" + е.y +
+          "px;width:" + е.w + "px;height:" + е.h + 'px">' + esc(е.текст || "") + "</span>";
+      }
+      function кодPlace(е, поля) {
+        return esc(е.імя) + ".place(x=" + (поля ? поля[0] : е.x) + ", y=" + (поля ? поля[1] : е.y) + ", width=" + е.w + ", height=" + е.h + ")";
+      }
+      el.innerHTML = заголовокВправи(с) +
+        '<p class="slide__hint">Пунктиром показано, де мають стояти нові кнопки. Наводь мишу на вікно — угорі видно координати курсора. Впиши x і y та натисни «Запустити».</p>' +
+        '<div class="place-sim">' +
+          '<div class="place-sim__win">' +
+            '<div class="calc-sim__title"><span>🪶 Калькулятор</span><span class="place-sim__xy" aria-live="off">x = …, y = …</span></div>' +
+            '<div class="place-sim__area" style="width:' + W + "px;height:" + H + 'px">' +
+              готові.map(function (е) { return рамка(е, "place-sim__el--ready"); }).join("") +
+              цілі.map(function (е, і) { return рамка(е, "place-sim__el--ghost").replace("<span ", '<span data-ghost="' + і + '" '); }).join("") +
+            "</div>" +
+          "</div>" +
+          '<div class="place-sim__code">' +
+            '<p class="calc-sim__label">Уже готово</p>' +
+            '<pre class="code-block">' + готові.map(function (е) { return кодPlace(е); }).join("\n") + "</pre>" +
+            '<p class="calc-sim__label">Твоя черга</p>' +
+            '<div class="code-block place-sim__todo">' + цілі.map(function (е, і) {
+              return '<div class="place-sim__row" data-r="' + і + '">' + esc(е.імя) + '.place(x=<input type="number" class="blk-input" data-xy="x" aria-label="x для ' + esc(е.імя) + '">' +
+                ', y=<input type="number" class="blk-input" data-xy="y" aria-label="y для ' + esc(е.імя) + '">' +
+                ", width=" + е.w + ", height=" + е.h + ")</div>";
+            }).join("") + "</div>" +
+            '<button type="button" class="btn btn--orange" data-run>▶ Запустити</button>' +
+            '<ul class="place-sim__msgs"></ul>' +
+          "</div>" +
+        "</div>" +
+        '<p class="feedback" aria-live="polite"></p>';
+
+      const область = el.querySelector(".place-sim__area");
+      const xy = el.querySelector(".place-sim__xy");
+      область.addEventListener("mousemove", function (e) {
+        const р = область.getBoundingClientRect();
+        xy.textContent = "x = " + Math.round(e.clientX - р.left) + ", y = " + Math.round(e.clientY - р.top);
+      });
+      область.addEventListener("mouseleave", function () { xy.textContent = "x = …, y = …"; });
+
+      const відгук = el.querySelector(".feedback");
+      const повідомлення = el.querySelector(".place-sim__msgs");
+      el.querySelector("[data-run]").addEventListener("click", function () {
+        область.querySelectorAll(".place-sim__el--placed").forEach(function (п) { п.remove(); });
+        let добре = 0;
+        const пояснення = [];
+        цілі.forEach(function (ц, і) {
+          const ряд = el.querySelector('[data-r="' + і + '"]');
+          const x = parseInt(ряд.querySelector('[data-xy="x"]').value, 10);
+          const y = parseInt(ряд.querySelector('[data-xy="y"]').value, 10);
+          if (isNaN(x) || isNaN(y)) { пояснення.push("<b>" + esc(ц.імя) + "</b>: впиши обидва числа — x і y."); ряд.className = "place-sim__row is-wrong"; return; }
+          const влучив = x === ц.x && y === ц.y;
+          область.insertAdjacentHTML("beforeend", рамка({ x: x, y: y, w: ц.w, h: ц.h, текст: ц.текст }, "place-sim__el--placed " + (влучив ? "is-right" : "is-wrong")));
+          ряд.className = "place-sim__row " + (влучив ? "is-right" : "is-wrong");
+          if (влучив) { добре++; return; }
+          const що = [];
+          if (x !== ц.x) що.push("x " + (x > ц.x ? "завеликий — кнопка заїхала праворуч" : "замалий — кнопка зсунулась ліворуч"));
+          if (y !== ц.y) що.push("y " + (y > ц.y ? "завеликий — кнопка опустилась нижче" : "замалий — кнопка піднялась вище"));
+          пояснення.push("<b>" + esc(ц.імя) + "</b>: " + що.join("; ") + ".");
+        });
+        повідомлення.innerHTML = пояснення.map(function (п) { return "<li>" + п + "</li>"; }).join("");
+        if (добре === цілі.length) {
+          el.querySelector("[data-run]").disabled = true;
+          el.querySelectorAll(".place-sim__row input").forEach(function (і) { і.readOnly = true; });
+          відгук.className = "feedback feedback--right";
+          відгук.textContent = "Усі кнопки стоять на своїх місцях! 🎯";
+          готово();
+        } else {
+          відгук.className = "feedback feedback--wrong";
+          відгук.textContent = "На місці кнопок: " + добре + " з " + цілі.length + ". Виправ червоні рядки й запусти ще раз.";
+        }
+      });
+    },
+
+    /* Калькулятор-тренажер (8 клас, тема 15): справжній калькулятор
+       «прозорий» — після кожного натискання видно подію,
        обробник, який спрацював, його код (виконані рядки підсвічено)
        і значення змінних a, b та поля ent.
        { тип: "калькулятор", завдання: "...",
@@ -1504,7 +1588,7 @@
   };
 
   // Типи, які є вправами (їх треба виконати; решта — пояснення)
-  const ВПРАВИ = ["вибір", "сортування", "пари", "порядок", "пропуск", "черепашка", "стрілки", "правда", "практика", "калькулятор"];
+  const ВПРАВИ = ["вибір", "сортування", "пари", "порядок", "пропуск", "черепашка", "стрілки", "правда", "практика", "калькулятор", "розміщення"];
 
   /* ---------- Інтерактивний урок прямо на сторінці теми ----------
      Усі пояснення й вправи уроку йдуть одна за одною (без слайдів).
@@ -2018,6 +2102,10 @@
       if (с.ціль && с.ціль.кут !== undefined) п.push("Щоб фігура замкнулася, черепашка має разом повернутися на 360°. Поділи 360 на кількість кутів.");
     } else if (с.тип === "стрілки") {
       п.push("Збирай зірки по одній: спершу найближчу. Стрілки на клавіатурі теж працюють.");
+    } else if (с.тип === "розміщення") {
+      п.push("x — відстань від лівого краю вікна до лівого краю кнопки, y — від верхнього краю вікна до верху кнопки.");
+      п.push("Наступна кнопка в ряду: x попередньої + її ширина + проміжок 20. Наступний ряд: y попереднього ряду + 40 + 20.");
+      п.push("Колонки мають x = 20, 80, 140, 200. Ряди кнопок мають y = 80, 140, 200, 260, 320.");
     } else if (с.тип === "калькулятор") {
       п.push("Рахуй так само, як на звичайному калькуляторі: перше число → знак дії → друге число → «=».");
       п.push("Після кожного натискання дивись праворуч: там видно, який обробник спрацював і як змінились a, b та поле ent.");
