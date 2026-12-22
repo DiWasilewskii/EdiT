@@ -303,6 +303,41 @@ h1:not(.logo),
   color: var(--text);
 }
 
+/* Додаткові заняття на головній: Веброзробка, Інженерія */
+.tracks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 16px;
+  margin: 20px 0 28px;
+}
+.track-card {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 22px;
+  border-radius: 24px;
+  background: var(--glass-strong);
+  border: 1px solid var(--glass-line);
+  box-shadow: var(--shadow-lift);
+  color: var(--text);
+  text-decoration: none;
+  transition: transform .2s;
+}
+.track-card:hover { transform: translateY(-3px); }
+.track-card__icon {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 20px;
+  background: var(--orange-glossy);
+}
+.track-card__icon .ico { width: 38px; height: 38px; }
+.track-card__body { display: grid; gap: 4px; min-width: 0; }
+.track-card__name { font: 700 1.2rem var(--font-head); color: var(--jungle); }
+.track-card__progress { font-size: .9rem; font-weight: 800; color: var(--leaf); }
+
 /* Велика кнопка «Корисне поза програмою»: зелене скло + смуги */
 .extra-btn {
   position: relative;

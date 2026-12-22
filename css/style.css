@@ -197,6 +197,13 @@ main:focus-visible { outline: none; }
 .menu a:hover, .menu a.is-current { background: var(--orange); color: var(--text); }
 .menu a.menu__extra { grid-column: 1 / -1; background: var(--leaf); color: #fff; }
 
+.menu__tracks {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
 /* ---------- Хлібні крихти й «Назад» ---------- */
 .navline {
   display: flex;
