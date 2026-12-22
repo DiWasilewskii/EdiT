@@ -205,7 +205,9 @@
     if (!svg) {
       return '<img class="' + клас + '" src="img/tiger/' + поза + '.svg" alt="' + (підпис || "") + '" width="96" height="96">';
     }
-    return '<span class="' + клас + ' tiger-art"' + (підпис ? ' role="img" aria-label="' + підпис + '"' : "") + ">" + svg + "</span>";
+    // Випадкова фаза, щоб кілька Тайгерів на сторінці не рухались однаково
+    const фаза = " style=\"--t-d:-" + (Math.random() * 7).toFixed(2) + "s\"";
+    return '<span class="' + клас + ' tiger-art"' + фаза + (підпис ? ' role="img" aria-label="' + підпис + '"' : "") + ">" + svg + "</span>";
   }
 
   // Натискання на Тайгера відкриває помічника (див. «ТАЙГЕР-ПОМІЧНИК» внизу файлу)
@@ -2061,7 +2063,7 @@
   const ходок = document.getElementById("helperWalker");
   const малюнокХодока = document.getElementById("helperArt");
   const репліка = document.getElementById("helperSpeech");
-  const ШВИДКІСТЬ_ХОДИ = 110;              // пікселів за секунду
+  const ШВИДКІСТЬ_ХОДИ = 90;               // пікселів за секунду
   const ПАУЗА_МІЖ_ПРОГУЛЯНКАМИ = [25000, 45000];  // мс: від і до (випадково)
   const меншеРуху = window.matchMedia("(prefers-reduced-motion: reduce)");
   let позиціяХодока = 0;   // зсув від кутка в px (від'ємний — ліворуч)
@@ -2072,7 +2074,7 @@
 
   function можнаГуляти() {
     return !меншеРуху.matches && !document.body.classList.contains("vik-7-9") &&
-      window.innerWidth >= 600 && панельПомічника.hidden && !document.hidden;
+      window.innerWidth >= 600 && панельПомічника.hidden && !document.hidden && !спить();
   }
 
   function позаХодока(поза) {
@@ -2091,15 +2093,23 @@
   }
   function сховатиРепліку() { clearTimeout(таймерРепліки); репліка.hidden = true; }
 
+  // Види ходи: клас у css/style.css і множник швидкості. Звичайна — частіше за інші.
+  const ХОДА = [["", 1], ["", 1], ["walk-run", 1.9], ["walk-sneak", 0.55], ["walk-hop", 0.9]];
+
   // Іти до точки (зсув від кутка); коли дійде — викликати далі()
   function йтиДо(ціль, далі, швидко) {
     const відстань = Math.abs(ціль - позиціяХодока);
     clearTimeout(таймерКроку);
     if (відстань < 2) { ходок.classList.remove("is-walking"); if (далі) далі(); return; }
-    позаХодока("hello");   // тільки в цій позі видно ноги
+    позаХодока("hello");   // ноги розділені на ліву й праву саме в цій позі
     ходок.classList.toggle("is-facing-left", ціль < позиціяХодока);
+    const тигр = тигрХодока();   // не домішуємо незакінчений трюк до ходи
+    if (тигр) Object.keys(ТРЮКИ).forEach(function (т) { тигр.classList.remove("act-" + т); });
+    const хода = швидко ? ХОДА[0] : випадкове(ХОДА);
+    ХОДА.forEach(function (х) { if (х[0]) ходок.classList.remove(х[0]); });
+    if (хода[0]) ходок.classList.add(хода[0]);
     ходок.classList.add("is-walking");
-    const час = швидко ? 0.35 : відстань / ШВИДКІСТЬ_ХОДИ;
+    const час = швидко ? 0.35 : відстань / (ШВИДКІСТЬ_ХОДИ * хода[1]);
     ходок.style.transition = "transform " + час + "s linear";
     ходок.style.transform = "translateX(" + ціль + "px)";
     позиціяХодока = ціль;
@@ -2152,7 +2162,7 @@
     if (!панельПомічника.hidden) return;
     const іде = ходок.classList.contains("is-walking");
     clearTimeout(таймерПози);
-    if (!іде) позаХодока(поза);
+    if (!іде) { позаХодока(поза); трюк(тигрХодока()); }
     показатиРепліку(випадкове(фрази), мс || 2600);
     таймерПози = setTimeout(function () {
       if (!ходок.classList.contains("is-walking") && репліка.hidden) позаХодока("hello");
@@ -2169,6 +2179,95 @@
       }
     }
   }).observe(app, { attributes: true, attributeFilter: ["class"], subtree: true });
+
+  /* ---------- Трюки Тайгера ----------
+     Час від часу (і коли навести мишу) Тайгер робить щось випадкове.
+     Рухи описані в css/style.css («Трюки»), тут — назва і тривалість у мс.
+     Якщо довго нічого не відбувається — засинає; будь-який рух його будить.
+     У 7–9 класах і при «зменшити рух» трюків немає. */
+  const ТРЮКИ = { dance: 3000, spin: 1300, stretch: 2400, sneeze: 1900, wink: 1200, laugh: 1920, hop: 1200, sigh: 2400 };
+  const ТРЮКИ_ДЛЯ_ПОЗИ = {
+    hello: ["dance", "spin", "stretch", "sneeze", "wink", "laugh", "hop"],
+    tip: ["wink", "hop", "laugh"],
+    think: ["stretch", "sneeze", "wink"],
+    happy: ["", "spin", "dance"],     // "" — звичайний рух пози
+    oops: ["", "sigh"]
+  };
+  const ПАУЗА_МІЖ_ТРЮКАМИ = [7000, 14000];   // мс: від і до (випадково)
+  const ЗАСИНАЄ_ЧЕРЕЗ = 90000;               // мс без руху миші, клавіш і прокрутки
+  let останняДія = Date.now(), останнійТрюк = "";
+
+  function трюкиДозволено() { return !меншеРуху.matches && !document.body.classList.contains("vik-7-9"); }
+
+  function трюк(тигр, назва) {
+    if (!тигр || !трюкиДозволено() || /\bact-/.test(тигр.className)) return;
+    if (назва === undefined) {
+      const поза = (тигр.innerHTML.match(/t-pose-(\w+)/) || [])[1];
+      const список = (ТРЮКИ_ДЛЯ_ПОЗИ[поза] || []).filter(function (т) { return т !== останнійТрюк; });
+      if (!список.length) return;
+      назва = випадкове(список);
+      останнійТрюк = назва;
+    }
+    if (!назва) return;
+    тигр.classList.add("act-" + назва);
+    setTimeout(function () { тигр.classList.remove("act-" + назва); }, ТРЮКИ[назва]);
+  }
+
+  function тигрХодока() { return малюнокХодока.querySelector(".tiger-art"); }
+  function спить() { return !!малюнокХодока.querySelector(".act-sleep"); }
+  function іде() { return ходок.classList.contains("is-walking"); }
+
+  function заснути() {
+    позаХодока("think");
+    const тигр = тигрХодока();
+    if (тигр) тигр.classList.add("act-sleep");
+  }
+  let мишаБула = "";
+  function прокинутись(e) {
+    // Браузер шле mousemove і тоді, коли миша стоїть, а сторінка під нею змінилась
+    if (e.type === "mousemove") {
+      const де = e.screenX + "," + e.screenY;
+      if (де === мишаБула) return;
+      мишаБула = де;
+    }
+    останняДія = Date.now();
+    if (!спить()) return;
+    позаХодока("hello");
+    трюк(тигрХодока(), "stretch");
+    if (панельПомічника.hidden && Math.random() < 0.4) показатиРепліку("Ой, я трохи задрімав!", 2200);
+  }
+  ["mousemove", "keydown", "scroll", "touchstart", "click"].forEach(function (подія) {
+    window.addEventListener(подія, прокинутись, { passive: true, capture: true });
+  });
+
+  (function наступнийТрюк() {
+    const [від, до] = ПАУЗА_МІЖ_ТРЮКАМИ;
+    setTimeout(function () {
+      if (!document.hidden && трюкиДозволено() && !спить()) {
+        const вільний = !іде() && панельПомічника.hidden && репліка.hidden;
+        if (вільний && Date.now() - останняДія > ЗАСИНАЄ_ЧЕРЕЗ) {
+          заснути();
+        } else {
+          // Тайгери, яких зараз видно: у тексті сторінки і помічник у кутку
+          const видимі = Array.from(document.querySelectorAll(".tiger__pic.tiger-art")).filter(function (т) {
+            const р = т.getBoundingClientRect();
+            return р.height && р.bottom > 0 && р.top < window.innerHeight;
+          });
+          if (вільний) видимі.push(тигрХодока());
+          if (видимі.length) трюк(випадкове(видимі));
+        }
+      }
+      наступнийТрюк();
+    }, від + Math.random() * (до - від));
+  })();
+
+  // Навели мишу на Тайгера — він відповідає трюком
+  document.addEventListener("mouseover", function (e) {
+    const кнопка = e.target.closest && e.target.closest(".tiger__btn, .helper__btn");
+    if (!кнопка || кнопка.contains(e.relatedTarget)) return;
+    if (кнопка === кнопкаПомічника && (іде() || !панельПомічника.hidden)) return;
+    трюк(кнопка.querySelector(".tiger-art"));
+  });
 
   /* ---------- Підказки Тайгера до вправ ----------
      Тайгер складає підказки сам — з даних вправи (js/lessons.js, «Перевір себе»
