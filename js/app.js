@@ -19,6 +19,8 @@
 
   /* ---------- Налаштування ---------- */
   const КЛАСИ = [2, 3, 4, 5, 6, 7, 8, 9];
+  const КЛАСИ_ПО_КРОКАХ = [2];   // у цих класах урок показується по одному кроку на екран (css/steps.css)
+  const КЛЮЧ_КРОКІВ = "edit-kroky";   // які кроки уроку вже виконано і на якому зупинились
   const ВІКОВІ_ГРУПИ = [
     { код: "2-4", назва: "2–4 клас" },
     { код: "5-6", назва: "5–6 клас" },
@@ -606,10 +608,16 @@
     // Позначка «пройдено»
     html += '<div class="done-bar" id="doneBar"></div>';
 
+    // Молодші класи: той самий вміст, але по одному кроку на екран
+    const поКроках = !!урок && КЛАСИ_ПО_КРОКАХ.indexOf(тема.клас) !== -1;
+    if (поКроках) html = версткаПоКроках(тема, назад, урок, { абзаци: абзаци, файли: блокФайлів, кроки: списокКроків });
+    document.body.classList.toggle("po-krokah", поКроках);
+
     app.innerHTML = html;
 
     // --- Інтерактивний урок ---
-    if (урок) запуститиУрок(урок, ключ);
+    if (урок) запуститиУрок(урок, ключ, поКроках);
+    if (поКроках) кроковийУрок = запуститиКроки(урок, ключ);
 
     // --- Переходи між розділами (панель прикріплена вгорі екрана) ---
     const кнопкиРозділів = Array.prototype.slice.call(app.querySelectorAll(".topic-nav__btn"));
@@ -687,6 +695,7 @@
     // --- Панель «Тему пройдено» ---
     const панель = document.getElementById("doneBar");
     function оновитиПанель(щойно) {
+      if (кроковийУрок) кроковийУрок.оновити();
       if (пройдено(ключ)) {
         панель.innerHTML = '<span class="done-badge">Тему пройдено ✓</span>' +
           '<button type="button" class="btn btn--ghost" id="undoBtn">Пройти ще раз</button>' +
@@ -706,6 +715,128 @@
       }
     }
     оновитиПанель(false);
+  }
+
+  /* =================================================================
+     УРОК ПО КРОКАХ (класи зі списку КЛАСИ_ПО_КРОКАХ)
+     Помаранчева шапка з малюнком (js/art.js), смужка кроків і один крок
+     на екран. Кроки складаються самі: кожен блок уроку — окремий крок,
+     останній крок — «Перевір себе». Вигляд — у css/steps.css.
+     ================================================================= */
+  const НАЗВИ_КРОКІВ = { "пари": "Пари", "сортування": "Розклади", "порядок": "По порядку", "пропуск": "Слово",
+    "вибір": "Питання", "правда": "Правда чи ні", "картки": "Картки", "стрілки": "Гра", "практика": "За комп'ютером", "слайд": "Читаємо" };
+  let кроковийУрок = null;   // { відкрити(елемент), оновити() } — поки відкрито урок по кроках
+
+  function версткаПоКроках(тема, назад, урок, ч) {
+    const обкладинка = window.АРТ && АРТ.обкладинки[тема.клас + "-" + тема.номер];
+    const кроки = тема.кроки || [], питання = тема.питання || [];
+    let поясненняБуло = false;
+    function блок(с, і, клас, id) {
+      return '<div class="lesson-item' + (ВПРАВИ.indexOf(с.тип) !== -1 ? " lesson-item--ex" : "") + (клас ? " " + клас : "") + '"' +
+        (id ? ' id="' + id + '"' : "") + ' data-i="' + і + '"><div class="slide"></div></div>';
+    }
+    const панелі = урок.map(function (с, і) {
+      if (с.тип === "гра") {
+        const перша = !поясненняБуло;
+        поясненняБуло = true;
+        return '<div class="st-grid"><section class="st-learn"' + (перша ? ' id="roz-poyasnennia"' : "") + "><h2>" + с.заголовок + "</h2>" +
+          (перша ? словничок(тема.терміни) : "") +
+          (перша ? ч.абзаци : с.текст || []).map(function (а) { return "<p>" + а + "</p>"; }).join("") +
+          (с.тайгер ? '<p class="st-tip">' + малюнокТайгера("tip", "st-tip__pic") + "<span>" + с.тайгер + "</span></p>" : "") +
+          "</section>" + блок(с, і, "st-game") + "</div>";
+      }
+      if (с.тип === "практика") {
+        return '<div class="st-grid">' + (кроки.length ? '<section class="st-learn" id="roz-kroky"><h2>Разом у класі</h2>' +
+          ч.файли(тема.файли) + ч.кроки(кроки) + "</section>" : "") + блок(с, і, "st-practice", "roz-praktyka") + "</div>";
+      }
+      return блок(с, і, "st-ex");
+    });
+    if (питання.length) {
+      панелі.push('<section id="roz-pytannia"><h2 class="st-h">Перевір себе</h2><div class="st-quiz">' + питання.map(function (п, і) {
+        return '<div class="question" data-q="' + і + '"><p class="question__text">' + (і + 1) + ". " + п.текст + '</p><div class="options">' +
+          п.варіанти.map(function (в, вІ) { return '<button type="button" class="option" data-v="' + вІ + '">' + в + "</button>"; }).join("") +
+          '</div><p class="feedback" aria-live="polite"></p></div>';
+      }).join("") + "</div>" + (тема.підказка ? тайгер(тема.підказка) : "") + "</section>");
+    }
+    const назви = урок.map(function (с) { return с.крок || НАЗВИ_КРОКІВ[с.тип] || "Вправа"; }).concat(питання.length ? ["Тест"] : []);
+    return '<div class="st" id="urok"><header class="st-hero"><div class="st-in st-hero__in"><div>' +
+      '<a class="st-back" href="' + назад + '">← ' + тема.клас + " клас, усі теми</a>" +
+      "<h1>" + esc(тема.назва) + "</h1><p>" + esc(тема.опис) + "</p>" +
+      '<div class="lesson__bar" aria-hidden="true"><div class="lesson__bar-fill"></div></div><p class="lesson-inline__count" aria-live="polite"></p></div>' +
+      (обкладинка ? '<svg class="st-art" viewBox="0 0 520 310" aria-hidden="true">' + обкладинка + "</svg>" : "") + "</div></header>" +
+      '<nav class="st-nav" aria-label="Кроки уроку"><div class="st-steps">' + назви.map(function (н, і) {
+        return '<button type="button" data-s="' + і + '"><b>' + (і + 1) + "</b>" + н + "</button>";
+      }).join("") + "</div></nav>" +
+      '<div class="st-in st-main">' + панелі.map(function (п, і) { return '<div class="st-step" data-s="' + і + '" tabindex="-1" hidden>' + п + "</div>"; }).join("") +
+      '<div class="lesson-inline__done"></div><div class="done-bar" id="doneBar"></div>' +
+      '<div class="st-pager"><button type="button" class="btn btn--ghost" id="stPrev">← Назад</button><button type="button" class="btn btn--orange" id="stNext">Далі →</button></div></div></div>';
+  }
+
+  function збереженіКроки(ключ) {
+    const з = прочитати(КЛЮЧ_КРОКІВ, {})[ключ] || {};
+    return { готові: Array.isArray(з.готові) ? з.готові : [], крок: Number(з.крок) || 0 };
+  }
+  function зберегтиКроки(ключ, дані) {
+    const усі = прочитати(КЛЮЧ_КРОКІВ, {});
+    усі[ключ] = дані;
+    записати(КЛЮЧ_КРОКІВ, усі);
+  }
+
+  function запуститиКроки(урок, ключ) {
+    const корінь = document.getElementById("urok");
+    const кроки = Array.prototype.slice.call(корінь.querySelectorAll(".st-step"));
+    const кнопки = Array.prototype.slice.call(корінь.querySelectorAll(".st-steps button"));
+    const далі = document.getElementById("stNext"), назадК = document.getElementById("stPrev"), панель = document.getElementById("doneBar");
+    const останній = кроки.length - 1;
+    let тут = Math.min(збереженіКроки(ключ).крок, останній);
+    if (пройдено(ключ)) тут = 0;
+
+    function готовий(і) {
+      return і < урок.length ? збереженіКроки(ключ).готові.indexOf(і) !== -1 : пройдено(ключ);
+    }
+    function оновити() {
+      кнопки.forEach(function (к, і) {
+        const так = готовий(і);
+        к.classList.toggle("is-done", так);
+        к.classList.toggle("is-on", і === тут);
+        if (і === тут) к.setAttribute("aria-current", "step"); else к.removeAttribute("aria-current");
+        к.firstChild.textContent = так ? "✓" : і + 1;
+      });
+      назадК.disabled = тут === 0;
+      далі.hidden = тут === останній;
+      далі.classList.toggle("is-ready", готовий(тут));
+      панель.hidden = тут !== останній;
+    }
+    function перейти(і, гортати) {
+      тут = Math.max(0, Math.min(останній, і));
+      кроки.forEach(function (к, j) { к.hidden = j !== тут; });
+      const з = збереженіКроки(ключ);
+      з.крок = тут;
+      // Пояснення й картки не перевіряються — досить їх відкрити
+      if (тут < урок.length && ВПРАВИ.indexOf(урок[тут].тип) === -1 && з.готові.indexOf(тут) === -1) з.готові.push(тут);
+      зберегтиКроки(ключ, з);
+      оновити();
+      document.dispatchEvent(new Event("edit:krok"));
+      const стрічка = кнопки[тут].parentNode;
+      стрічка.scrollLeft = кнопки[тут].offsetLeft - стрічка.clientWidth / 2 + кнопки[тут].offsetWidth / 2;
+      if (гортати) {
+        window.scrollTo({ top: корінь.querySelector(".st-hero").getBoundingClientRect().bottom + window.scrollY + 2 });
+        кроки[тут].focus({ preventScroll: true });
+      }
+    }
+    кнопки.forEach(function (к, і) { к.addEventListener("click", function () { перейти(і, true); }); });
+    далі.addEventListener("click", function () { перейти(тут + 1, true); });
+    назадК.addEventListener("click", function () { перейти(тут - 1, true); });
+    перейти(тут, false);
+    return {
+      оновити: оновити,
+      // Відкрити крок, у якому лежить елемент (для Тайгера-помічника)
+      відкрити: function (ел) {
+        const крок = ел && ел.closest(".st-step");
+        if (крок && крок.hidden) перейти(Number(крок.dataset.s), false);
+        else if (ел && ел.id === "doneBar") перейти(останній, false);
+      }
+    };
   }
 
   /* =================================================================
@@ -756,6 +887,12 @@
   const ПРАПОРЕЦЬ = '<svg class="blk-flag" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13" stroke="#45993D" stroke-width="1.6" stroke-linecap="round"/><path d="M3.6 2.4c2.6-1.6 4.4 1.2 7.6-.2.4-.2.8.1.8.5v6.2c0 .3-.2.5-.4.6-3.3 1.4-5-1.4-8 .3z" fill="#4CBF56" stroke="#45993D" stroke-width=".9" stroke-linejoin="round"/></svg>';
 
   const ТИПИ_СЛАЙДІВ = {
+
+    /* Тренажер із js/games.js */
+    "гра": function (с, el, готово) {
+      if (window.ІГРИ && ІГРИ[с.гра]) ІГРИ[с.гра](el, готово, function (ф) { доПрибирання.push(ф); }, с);
+      else el.innerHTML = "<p>Тренажер не завантажився. Онови сторінку.</p>";
+    },
 
     /* Звичайний слайд з поясненням */
     "слайд": function (с, el) {
@@ -1723,7 +1860,7 @@
   };
 
   // Типи, які є вправами (їх треба виконати; решта — пояснення)
-  const ВПРАВИ = ["вибір", "сортування", "пари", "порядок", "пропуск", "черепашка", "стрілки", "правда", "практика", "калькулятор", "розміщення", "координати"];
+  const ВПРАВИ = ["гра", "вибір", "сортування", "пари", "порядок", "пропуск", "черепашка", "стрілки", "правда", "практика", "калькулятор", "розміщення", "координати"];
 
   /* ---------- Інтерактивний урок прямо на сторінці теми ----------
      Усі пояснення й вправи уроку йдуть одна за одною (без слайдів).
@@ -1744,12 +1881,12 @@
       html + '<div class="lesson-inline__done"></div></section>';
   }
 
-  function запуститиУрок(слайди, ключ) {
+  function запуститиУрок(слайди, ключ, поКроках) {
     const блок = document.getElementById("urok");
     if (!блок) return;
     const ключУроку = "u-" + ключ;
     const вправ = слайди.filter(function (с) { return ВПРАВИ.indexOf(с.тип) !== -1; }).length;
-    const виконані = new Set();
+    const виконані = new Set(поКроках ? збереженіКроки(ключ).готові.filter(function (і) { return слайди[і] && ВПРАВИ.indexOf(слайди[і].тип) !== -1; }) : []);
     const лічильник = блок.querySelector(".lesson-inline__count");
     const смуга = блок.querySelector(".lesson__bar-fill");
     const фінал = блок.querySelector(".lesson-inline__done");
@@ -1765,7 +1902,7 @@
         ? "✓" : виконані.size + "/" + вправ;
       if (вправ && виконані.size === вправ) {
         позначити(ключУроку, true);
-        фінал.innerHTML = тайгер("Усі вправи уроку виконано! Тепер пройди «Перевір себе» внизу сторінки.", "happy");
+        фінал.innerHTML = поКроках ? "" : тайгер("Усі вправи уроку виконано! Тепер пройди «Перевір себе» внизу сторінки.", "happy");
       }
     }
 
@@ -1778,6 +1915,12 @@
         пункт.classList.add("is-done");
         const мітка = пункт.querySelector(".slide__kind");
         if (мітка) мітка.insertAdjacentText("beforeend", " ✓");
+        if (поКроках) {
+          const з = збереженіКроки(ключ);
+          if (з.готові.indexOf(і) === -1) з.готові.push(і);
+          зберегтиКроки(ключ, з);
+          if (кроковийУрок) кроковийУрок.оновити();
+        }
         оновити();
       });
       // Мітка «Вправа 2 з 5», щоб було видно, скільки ще залишилось
@@ -1835,6 +1978,7 @@
       const блок = document.getElementById(id);
       if (!блок) return;
       закритиПомічника();
+      if (кроковийУрок) кроковийУрок.відкрити(блок);
       блок.scrollIntoView({ behavior: "smooth", block: "start" });
       блок.classList.remove("is-pointed");
       void блок.offsetWidth;            // перезапуск підсвічування
@@ -1871,6 +2015,7 @@
       if (поточнаВправа()) {
         п.push({ питання: "Підкажи з вправою", дія: function () {
           const блок = поточнаВправа();
+          if (кроковийУрок) кроковийУрок.відкрити(блок);
           блок.scrollIntoView({ behavior: "smooth", block: "center" });
           підказати(блок);
         } });
@@ -2291,6 +2436,10 @@
   function підказкиДо(с, блок) {
     const п = [];
     if (с.підказка) п.push(с.підказка);
+    if (с.тип === "гра") {
+      const ел = блок && блок.querySelector("[data-hint]");
+      return [(ел && ел.dataset.hint) || "Прочитай завдання на зеленій дошці й спробуй ще раз."];
+    }
     if (с.тип === "вибір" || с.тип === "питання") {
       п.push("Прочитай питання ще раз повільно. Відкинь варіанти, які точно не підходять.");
       // Називаємо неправильний варіант, який дитина ще не спробувала
@@ -2397,6 +2546,7 @@
       return !б.classList.contains("is-done") && !б.querySelector(".feedback--right");
     });
     return відкриті.find(function (б) {
+      if (!б.offsetParent) return false;   // вправа на іншому кроці уроку
       const р = б.getBoundingClientRect();
       return р.bottom > 80 && р.top < window.innerHeight - 80;
     }) || відкриті[0] || null;
@@ -2444,6 +2594,8 @@
     контекстПомічника = "немає";
     урокПомічника = null;
     вправаЗПідказкою = null;
+    кроковийУрок = null;
+    document.body.classList.remove("po-krokah");
     // Старі посилання …/urok відкривають тему й прокручують до інтерактивного уроку
     let доУроку = false;
 
