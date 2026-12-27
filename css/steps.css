@@ -833,7 +833,7 @@ button.gs-r:disabled { opacity: .5; text-decoration: line-through; }
 .sk-sh path { fill: var(--sk); stroke: var(--skd); stroke-width: 1; }
 .sk-b { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 7px; box-sizing: border-box; width: fit-content; min-width: 76px; max-width: 100%; min-height: 48px; padding: 8px 12px; color: #fff; font: 700 16px/1.25 "Helvetica Neue", Helvetica, Arial, sans-serif; }
 .sk-b.is-hat { min-width: 120px; margin-top: 18px; }
-.sk-b.is-cond { flex-wrap: nowrap; min-height: 40px; padding: 4px 20px; }
+.sk-b.is-cond { flex: none; flex-wrap: nowrap; width: max-content; max-width: none; white-space: nowrap; min-height: 40px; padding: 4px 20px; }
 .sk-b .sk-b { min-height: 34px; padding: 2px 16px; }
 .is-cond .is-cond .sk-x { display: none; }
 .sk-podii { --sk: #FFBF00; --skd: #CC9900; }
@@ -850,7 +850,8 @@ button.gs-r:disabled { opacity: .5; text-decoration: line-through; }
 .sk-v, .sk-n { box-sizing: border-box; min-width: 40px; min-height: 30px; padding: 5px 11px; border: 1px solid var(--skd); border-radius: 16px; background: #fff; color: #575E75; font: 700 15px/1.2 "Helvetica Neue", Helvetica, Arial, sans-serif; text-align: center; }
 .sk-n { width: 68px; min-height: 34px; box-shadow: 0 0 0 4px rgba(255, 255, 255, .55); color: #1C1A17; font-size: 16px; -moz-appearance: textfield; appearance: textfield; }
 .sk-n::-webkit-inner-spin-button, .sk-n::-webkit-outer-spin-button { margin: 0; -webkit-appearance: none; }
-.sk-m, .sk-r { display: inline-flex; align-items: center; gap: 7px; min-height: 30px; padding: 0 10px; box-sizing: border-box; border: 1px solid var(--skd); border-radius: 4px; background: var(--sk); white-space: nowrap; }
+.sk-m, .sk-r { flex: none; display: inline-flex; align-items: center; gap: 7px; min-height: 30px; padding: 0 10px; box-sizing: border-box; border: 1px solid var(--skd); border-radius: 4px; background: var(--sk); white-space: nowrap; }
+.is-cond > .sk-v, .sk-dot { flex: none; }
 .sk-m.is-o, .sk-datch > .sk-m { border-radius: 16px; background: var(--skd); }
 .sk-r { border-radius: 16px; }
 .sk-hole { flex: none; display: inline-block; width: 60px; height: 32px; min-height: 0; padding: 0; border: 0; border-radius: 0; background: none; }
@@ -1292,3 +1293,176 @@ button.vp-card:active:not(:disabled) { translate: 0 5px; }
   .vp-s3--desk .vp-tray { background: #8a5a30; }
   .vp-basket .vp-sign { margin: 4px 4px 0; }
 }
+
+/* =====================================================================
+   5 КЛАС: тренажери (js/games-5.js, games-5-skretch.js, games-5-prezy.js)
+   ===================================================================== */
+.gb-scene svg [data-a] { cursor: pointer; }
+.gb-scene svg [data-a]:hover { filter: brightness(1.08); }
+.gb-scene svg [data-a]:focus-visible { outline: 4px solid #ffb67a; outline-offset: 2px; }
+.gb-scene > svg + *, .gb-scene > .k5-ed + *, .gb-scene > .k5-safe + * { margin-top: 12px; }
+.k5-pick { transition: filter .2s; }
+.k5-pick:hover { filter: brightness(1.12) drop-shadow(0 0 7px #ffd45e) !important; }
+
+.k5-spark { transform-origin: 256px 266px; animation: k5-spark .5s steps(2) infinite; }
+.k5-flash { animation: k5-out .8s ease-out both; }
+.k5-down { animation: k5-down .9s ease-in-out infinite; }
+.k5-fly { animation: k5-fly 1.6s ease-in-out infinite; }
+.k5-bob { animation: k5-bob 1.6s ease-in-out infinite; }
+.k5-walk { animation: k5-walk 1.8s linear both; }
+.k5-drive { animation: k5-drive 1.4s ease-out both; }
+.k5-blink { animation: k5-blink .5s steps(2) infinite; }
+.k5-smoke { animation: k5-smoke 3s ease-in-out infinite alternate; }
+.k5-hop { animation: k5-hop .5s ease-in-out infinite alternate; }
+.k5-in { animation: k5-in 1.5s ease-in both; }
+.k5-out { animation: k5-out 1.2s ease-in both; }
+.k5-set { animation: k5-set 2s ease-in both; }
+@keyframes k5-spark { 50% { opacity: .35; transform: scale(.8); } }
+@keyframes k5-down { 50% { transform: translateY(8px); } }
+@keyframes k5-fly { from { transform: translateX(-90px); opacity: 0; } 60%, to { transform: none; opacity: 1; } }
+@keyframes k5-bob { 50% { transform: translateY(-7px); } }
+@keyframes k5-walk { to { transform: translateX(300px); } }
+@keyframes k5-drive { from { transform: translateX(-320px); } }
+@keyframes k5-blink { 50% { opacity: .2; } }
+@keyframes k5-smoke { to { transform: translate(14px, -10px); opacity: .7; } }
+@keyframes k5-hop { to { transform: translateY(-14px); } }
+@keyframes k5-in { from { opacity: 0; } }
+@keyframes k5-out { to { opacity: 0; } }
+@keyframes k5-set { to { transform: translateY(170px); } }
+
+/* Повзунок із підписами */
+.k5-range { display: flex; align-items: center; gap: 14px; margin-top: 12px; font-size: 17px; font-weight: 800; color: #FAF8F3; }
+.k5-range input { flex: 1; min-width: 80px; height: 44px; margin: 0; accent-color: var(--orange); cursor: pointer; }
+.k5-range.is-dark { color: #1C1A17; }
+.k5-num { margin: 10px 0 0; text-align: center; font: 800 20px var(--font-head); }
+
+/* Органи чуття */
+.k5-sens svg { display: block; width: 52px; height: 52px; margin: 0 auto 2px; }
+
+/* Браузер */
+.k5-br { overflow: hidden; border-radius: 16px; background: #FAF8F3; color: #1C1A17; box-shadow: 0 16px 30px -16px rgba(0, 0, 0, .8); }
+.k5-tabs { display: flex; gap: 4px; padding: 8px 8px 0; background: #37322b; }
+.k5-tabs button { min-width: 0; min-height: 42px; max-width: 190px; padding: 4px 18px; border: 0; border-radius: 12px 12px 0 0; background: #6b6357; color: #fff; font-size: 16px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.k5-tabs button[aria-pressed="true"] { background: var(--savanna); color: #1C1A17; }
+.k5-tabs button:last-child { flex: none; padding: 4px 16px; background: none; font-size: 22px; }
+.k5-page { min-height: 218px; padding: 16px 20px; }
+.k5-page h4 { margin: 0 0 10px; font-size: 26px; color: inherit; }
+.k5-page > div { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 18px; align-items: start; }
+.k5-page p { margin: 0; font-size: 19px; }
+.k5-page .k5-empty { padding-top: 70px; text-align: center; color: #5d564c; }
+.k5-crumb { margin: 12px 0 0; font-size: 17px; font-weight: 700; }
+
+/* Пошуковий запит */
+.k5-q { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; min-height: 60px; padding: 6px 20px 6px 10px; border: 4px solid var(--orange); border-radius: 32px; background: #fff; color: #1C1A17; font-size: 20px; }
+.k5-q svg { display: block; width: 40px; height: 40px; }
+.k5-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 14px; }
+.k5-words button { min-height: 50px; padding: 8px 20px; border: 2px dashed rgba(255, 255, 255, .6); border-radius: 26px; background: none; color: #FAF8F3; font-size: 18px; font-weight: 800; }
+.k5-words button:not([aria-pressed]), .k5-words button[aria-pressed="true"] { border: 0; background: #FAF8F3; color: #1C1A17; box-shadow: 0 5px 0 #b9ae97; }
+.k5-words button:active { transform: translateY(2px); }
+.k5-res { display: grid; gap: 10px; }
+.k5-res button { display: grid; gap: 2px; padding: 12px 18px; border: 0; border-radius: 16px; background: #FAF8F3; color: #1C1A17; text-align: left; font-size: 17px; }
+.k5-res button:hover:not(:disabled) { background: #fff; box-shadow: 0 0 0 4px var(--orange); }
+.k5-res button:disabled { opacity: .45; }
+.k5-res b { color: #1d5a94; font-size: 20px; }
+.k5-res small { color: #33571a; font-size: 15px; }
+
+/* Чат, профіль, пароль */
+.k5-safe { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 18px; align-items: center; min-height: 230px; }
+.k5-shield svg { display: block; width: 100%; filter: drop-shadow(0 8px 8px rgba(0, 0, 0, .4)); }
+.k5-chat { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; padding: 18px; border-radius: 20px; background: #cfe4f2; color: #1C1A17; }
+.k5-chat p { max-width: 88%; margin: 0; padding: 10px 16px; border-radius: 18px 18px 18px 4px; background: #fff; font-size: 18px; font-weight: 700; box-shadow: 0 3px 5px rgba(20, 40, 60, .2); overflow-wrap: anywhere; }
+.k5-chat .is-me { align-self: flex-end; border-radius: 18px 18px 4px 18px; background: #dff3cf; }
+.k5-prof { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 8px 14px; align-items: center; padding: 14px; border-radius: 20px; background: #FAF8F3; color: #1C1A17; }
+.k5-prof svg { display: block; width: 72px; }
+.k5-prof h4 { margin: 0; font-size: 20px; color: inherit; }
+.k5-prof button { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 10px; min-height: 46px; padding: 6px 14px; border: 0; border-radius: 12px; background: #dcd6c8; color: #1C1A17; font-size: 17px; font-weight: 700; text-align: left; }
+.k5-prof button b { flex: none; padding: 3px 12px; border-radius: 14px; background: #37322b; color: #fff; font-size: 14px; }
+.k5-prof button[aria-pressed="true"] { background: #fff; box-shadow: inset 0 0 0 2px #d9d2c2; }
+.k5-prof button[aria-pressed="true"] b { background: #33571a; }
+.k5-pass { padding: 16px 20px; border-radius: 20px; background: #FAF8F3; color: #1C1A17; text-align: center; }
+.k5-pass code { display: block; min-height: 44px; font-size: clamp(22px, 3vw, 32px); font-weight: 800; overflow-wrap: anywhere; }
+.k5-pass p { margin: 4px 0; font-weight: 700; }
+.k5-pass div { display: flex; gap: 6px; }
+.k5-pass i { flex: 1; height: 14px; border-radius: 7px; background: #ddd6c6; }
+.k5-pass [data-s="1"] i:nth-child(-n+1) { background: #d8412a; }
+.k5-pass [data-s="2"] i:nth-child(-n+2) { background: #E8731C; }
+.k5-pass [data-s="3"] i:nth-child(-n+3) { background: #f0b429; }
+.k5-pass [data-s="4"] i { background: #4F7A30; }
+
+.k5-form { display: flex; gap: 10px; }
+.k5-form input { flex: 1; min-height: 56px; padding: 8px 18px; border: 0; border-radius: 16px; background: #fff; color: #1C1A17; font: 700 20px var(--font-body); }
+.k5-form button, .k5-ok { min-height: 56px; padding: 8px 24px; border: 0; border-radius: 16px; background: var(--orange-glossy); color: #1C1A17; font-size: 18px; font-weight: 800; }
+
+/* Робот і його алгоритм */
+.k5-prog { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; min-height: 66px; margin-top: 12px; padding: 8px 14px; border-radius: 18px; background: rgba(0, 0, 0, .28); font-weight: 800; }
+.k5-prog button { display: grid; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 12px; background: #4C97FF; color: #fff; box-shadow: 0 4px 0 #2f6cc0; }
+.k5-prog .is-now { background: #ffd45e; color: #1C1A17; box-shadow: 0 4px 0 #b98a16; }
+.k5-cmd button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* Скретч: колекція фігур, правила гри */
+.k5-coll { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 12px; }
+.k5-coll svg { display: block; width: 100%; max-height: 70px; }
+.k5-game { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+.k5-game--bl { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+.k5-slot { display: inline-grid; place-items: center; width: 92px; height: 40px; margin: 4px; border: 3px dashed #4C97FF; border-radius: 8px; background: #e9f1ff; color: #2f6cc0; font-size: 22px; font-weight: 800; }
+.k5-xy { margin: 0 0 10px; padding: 14px; border-radius: 18px; background: #FAF8F3; color: #1C1A17; text-align: center; font: 800 26px/1.4 var(--font-head); }
+.k5-count { margin: 0; text-align: center; font-weight: 800; font-size: 20px; }
+.k5-pad { display: grid; grid-template-columns: repeat(3, 60px); justify-content: center; gap: 8px; margin-top: 14px; }
+.k5-pad button { height: 54px; border: 0; border-radius: 14px; background: #FAF8F3; color: #1C1A17; font-size: 24px; font-weight: 800; box-shadow: 0 5px 0 #b9ae97; touch-action: manipulation; }
+.k5-pad button:first-child { grid-column: 2; }
+.k5-pad button:nth-child(2) { grid-column: 1; }
+.k5-pad button:disabled { opacity: .35; }
+
+/* Редактор презентацій */
+.k5-ed { overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 16px 30px -16px rgba(0, 0, 0, .8); }
+.k5-ed > svg { display: block; width: 100%; }
+.k5-edtop { display: flex; align-items: center; gap: 7px; padding: 9px 14px; background: #37322b; color: #FAF8F3; font-size: 16px; font-weight: 700; }
+.k5-edtop i { width: 12px; height: 12px; border-radius: 50%; background: #d8412a; }
+.k5-edtop i:nth-child(2) { background: #ffd45e; }
+.k5-edtop i:nth-child(3) { margin-right: 8px; background: #8fc062; }
+.k5-shape { cursor: grab !important; touch-action: none; }
+.k5-tools { display: flex; align-items: center; justify-content: center; gap: 12px; font-weight: 800; }
+.k5-sw, .k5-paint button { width: 54px; height: 54px; border: 4px solid #fff; border-radius: 50%; box-shadow: 0 5px 10px rgba(0, 0, 0, .35); }
+.k5-paint { display: flex; justify-content: center; gap: 12px; margin-top: 14px; }
+.k5-paint button[aria-pressed="true"] { outline: 4px solid var(--orange); }
+.k5-shop { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1fr); gap: 16px; align-items: center; }
+.k5-shop > div { padding: 16px; border-radius: 20px; background: #FAF8F3; color: #1C1A17; }
+.k5-shop > svg { display: block; width: 100%; }
+.k5-shop h4 { margin: 0 0 8px; font-size: 20px; color: inherit; }
+.k5-shop p, .k5-shop > div > button:not(.k5-ok) { display: flex; justify-content: space-between; align-items: center; width: 100%; min-height: 44px; margin: 0; padding: 6px 10px; border: 0; border-top: 2px solid #e4ddcd; background: none; color: inherit; font-size: 17px; text-align: left; }
+.k5-shop > div > button:hover { background: #fff1de; }
+.k5-shop > div > button[aria-pressed="true"] { background: #dcebcb; }
+.k5-ok { width: 100%; margin-top: 6px; }
+.k5-big svg { max-height: 170px; }
+.k5-chart p { margin: 10px 0 0; text-align: center; font-size: 17px; }
+.k5-chart .k5-range { margin-top: 4px; }
+.k5-anim { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); gap: 12px; align-items: stretch; }
+.k5-pane { padding: 12px 14px; border-radius: 14px; background: #FAF8F3; color: #1C1A17; font-size: 15px; }
+.k5-pane h4 { margin: 0 0 8px; font-size: 17px; color: inherit; }
+.k5-pane p { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; padding: 6px 8px; border-radius: 10px; background: #ece5d5; line-height: 1.25; }
+.k5-pane p b { flex: none; width: 24px; height: 24px; border-radius: 50%; background: #37322b; color: #fff; text-align: center; line-height: 24px; }
+.k5-pane p span { flex: 1; font-weight: 800; }
+.k5-pane small { display: block; font-size: 13px; font-weight: 600; }
+.k5-pane p i { flex: none; height: 12px; border-radius: 6px; background: #4F7A30; }
+
+@media (max-width: 1100px) and (min-width: 861px), (max-width: 640px) {
+  .k5-game, .k5-game--bl, .k5-anim, .k5-shop { grid-template-columns: minmax(0, 1fr); }
+  .k5-shop > svg { max-width: 260px; margin: 0 auto; }
+}
+@media (max-width: 640px) {
+  .k5-safe { grid-template-columns: minmax(0, 1fr); }
+  .k5-shield { width: 74px; margin: 0 auto; }
+  .k5-page > div { grid-template-columns: 84px minmax(0, 1fr); gap: 12px; }
+  .k5-form { flex-direction: column; }
+  .k5-br .pb-top { flex-wrap: wrap; }
+  .k5-br .pb-url { flex: 1 1 60%; min-width: 0; font-size: 16px; }
+  .k5-range { flex-wrap: wrap; font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .k5-spark, .k5-down, .k5-fly, .k5-bob, .k5-blink, .k5-smoke, .k5-hop { animation: none; }
+}
+@media (max-width: 640px) {
+  .g3-shelf--3 button, .g3-shelf--5 button { padding: 8px 2px; font-size: 12.5px; letter-spacing: -.2px; }
+  .vp-tray--cards .vp-card.is-long:not(.vp-card--big) { font-size: 11.5px; letter-spacing: -.2px; }
+}
+.st-step .blk, .st-step .blk-cond { white-space: normal; }

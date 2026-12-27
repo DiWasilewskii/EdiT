@@ -343,7 +343,7 @@
 
   /* ---------- Правда чи неправда: по одній картці ---------- */
   ІГРИ["правда"] = function (с, г) {
-    const мал = слова(с.мал), черга = с.твердження.map(function (т, і) { return { т: т, м: window.МАЛ(мал[і]) }; }), n = черга.length;
+    const мал = слова(с.мал), черга = с.твердження.map(function (т, і) { return { т: т, м: window.МАЛ(мал[і], т.блок || "") }; }), n = черга.length;
     let зроблено = 0, чекає = false;
     г.поле.innerHTML = '<div class="vp-scene vp-tf">' + ТЛО["кошики"] + крапки(n) + '<div class="vp-stage" aria-live="polite"></div>' +
       '<div class="vp-tf__btns"><button type="button" class="vp-say vp-say--yes" data-v="1"><span class="vp-pic">' + window.МАЛ("лайк").svg + '</span>Правда</button><button type="button" class="vp-say vp-say--no" data-v="0"><span class="vp-pic">' + window.МАЛ("дизлайк").svg + "</span>Неправда</button></div></div>";

@@ -191,7 +191,11 @@ h1:not(.logo),
 @media (min-width: 1140px) {
   .topbar { width: calc(100% - 24px); max-width: 1120px; margin-left: auto; margin-right: auto; }
 }
-.topbar__logo { font-size: 1.6rem; }
+/* Логотип займає лише вільне місце, а довгі слова (Technology…) зменшуються під нього,
+   щоб шапка не розсувала сторінку й не стрибала на телефоні */
+.topbar__logo { flex: 1 1 0; min-width: 0; font-size: 1.6rem; container-type: inline-size; pointer-events: none; }
+.topbar__word { pointer-events: auto; }
+.topbar__word.is-word { font-size: min(1.6rem, 13cqi); }
 
 .menu-btn {
   border: 1px solid var(--glass-line);
@@ -203,7 +207,7 @@ h1:not(.logo),
 .menu-btn:hover { background: #fff; }
 
 /* Кнопки праворуч у шапці: «Головна» + «Меню» */
-.topbar__actions { display: flex; align-items: center; gap: 8px; }
+.topbar__actions { flex: none; white-space: nowrap; display: flex; align-items: center; gap: 8px; }
 .home-btn {
   display: inline-flex;
   align-items: center;
@@ -221,10 +225,11 @@ h1:not(.logo),
 .home-btn .ico { width: 20px; height: 20px; }
 .home-btn:hover { transform: translateY(-1px); filter: brightness(1.05); }
 .home-btn:focus-visible { outline: 3px solid var(--jungle); outline-offset: 2px; }
-/* На вузькому телефоні — лише значок будиночка */
-@media (max-width: 400px) {
+/* На телефоні — лише значки: будиночок і ☰ */
+@media (max-width: 520px) {
   .home-btn { padding: 8px 11px; }
-  .home-btn__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .menu-btn { min-width: 44px; padding: 8px 11px; }
+  .home-btn__text, .menu-btn__text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 }
 .menu-btn[aria-expanded="true"] {
   background: var(--orange-glossy);

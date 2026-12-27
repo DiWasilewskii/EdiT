@@ -56,13 +56,31 @@
   /* [меню ▾] · (змінна) · {відповідь} · #число# · ↻ · ● */
   function оздобити(напис) {
     return напис.replace(/\[([^\]]+)\]/g, function (_, що) { return пункт(що); }).replace(/\(([^)]+)\)/g, '<span class="sk-r sk-zminni">$1</span>').replace(/\{([^}]+)\}/g, '<span class="sk-r sk-datch">$1</span>')
-      .replace(/#([^#]+)#/g, '<span class="sk-v">$1</span>').replace("↻", КОЛО).replace("●", '<i class="sk-dot"></i>').replace("⚑", прапорець);
+      .replace(/#([^#]+)#/g, '<span class="sk-v">$1</span>').replace("↻", КОЛО).replace("↺", КОЛО.replace("<svg ", '<svg style="transform:scaleX(-1)" ')).replace("●", '<i class="sk-dot"></i>').replace("⚑", прапорець);
   }
   const ПАЗ = "c2 0 3 1 4 2l4 4c1 1 2 2 4 2h12c2 0 3-1 4-2l4-4c1-1 2-2 4-2", НАЗАД = "c-2 0-3 1-4 2l-4 4c-1 1-2 2-4 2h-12c-2 0-3-1-4-2l-4-4c-1-1-2-2-4-2";
   function верх(w, купол) { return (купол ? "M0 0c25-22 71-22 96 0" : "M0 4a4 4 0 0 1 4-4H12" + ПАЗ) + "H" + (w - 4) + "a4 4 0 0 1 4 4"; }
   function низ(h, рівний) { return "V" + (h - 4) + "a4 4 0 0 1-4 4" + (рівний ? "" : "H48" + НАЗАД) + "H4a4 4 0 0 1-4-4Z"; }
   function рот(w, y1, y2) { return "V" + (y1 - 4) + "a4 4 0 0 1-4 4H64" + НАЗАД + "H20a4 4 0 0 0-4 4V" + (y2 - 4) + "a4 4 0 0 0 4 4H28" + ПАЗ + "H" + (w - 4) + "a4 4 0 0 1 4 4"; }
+  /* Довга умова («клавішу [стрілка вліво] натиснуто?») не переноситься. Якщо їй тісно,
+     пропорційно зменшуємо весь блок чи скрипт — як масштаб у Скретчі */
+  function умістити(корінь) {
+    корінь.querySelectorAll(".sk-ex > *, .sk-scr > .sk-list, .sk-pal > button, .sk-ch > button").forEach(function (е) {
+      const умови = е.querySelectorAll(".is-cond");
+      е.style.zoom = "";
+      if (!умови.length || !е.offsetWidth) return;
+      const межа = е.parentNode.getBoundingClientRect().right - parseFloat(getComputedStyle(е.parentNode).paddingRight);
+      function тісно() {
+        return Array.from(умови).some(function (у) {
+          const п = у.parentNode.closest(".sk-b"), к = у.getBoundingClientRect().right;
+          return к > межа + 1 || п && к > п.getBoundingClientRect().right - 3;
+        });
+      }
+      for (let м = 0.96; м > 0.55 && тісно(); м -= 0.04) е.style.zoom = м;
+    });
+  }
   function контури(корінь) {
+    умістити(корінь);
     корінь.querySelectorAll(".sk-b, .sk-c, .sk-in, .sk-hole").forEach(function (е) {
       const кл = е.classList, w = е.offsetWidth, h = е.offsetHeight;
       if (!w || кл.contains("sk-b") && е.parentNode.classList.contains("sk-c")) return;
@@ -86,7 +104,7 @@
   }
 
   function намалюйБлок(в, с, палітра) {
-    const о = Б[в.б], число = !палітра && ЧИСЛОВІ.indexOf(в.б) !== -1 && с.числа && с.числа.indexOf(в.б) !== -1;
+    const о = Б[в.б], число = !палітра && (в.міняй || ЧИСЛОВІ.indexOf(в.б) !== -1 && с.числа && с.числа.indexOf(в.б) !== -1);
     const поле = число ? '<input class="sk-n" type="number" data-i="ч' + в.ід + '" data-num="' + в.ід + '" value="' + esc(в.v) + '" aria-label="Число в блоці">' : в.v === "" ? "" :
       в.б === "образ" ? '<span class="sk-m is-o">' + esc(в.v) + СТРІЛКА + "</span>" : в.v === "відповідь" ? '<span class="sk-r sk-datch">відповідь</span>' : '<span class="sk-v">' + esc(в.v) + (в.б === "нота" ? " (" + НОТИ[в.v] + ")" : "") + "</span>";
     const місце = палітра || с.зразок && !в.ум ? '<span class="sk-hole"></span>' : в.ум ? намалюйБлок(в.ум, с) : кн("умова", в.ід, "", { кл: "sk-hole" + (с.кудиУм === в.ід ? " is-on" : ""), ім: "Місце для умови" });
@@ -125,7 +143,7 @@
   }
 
   /* ---------- Виконання програми ---------- */
-  function новаСцена(с) { с.к = { x: 0, y: 0, кут: 0, образ: с.початковийОбраз || "", каже: "", лінії: [], штампи: [], перо: false, відповідь: "" }; с.лог = []; }
+  function новаСцена(с) { с.к = { x: с.старт ? с.старт[0] : 0, y: с.старт ? с.старт[1] : 0, кут: 0, образ: с.початковийОбраз || "", каже: "", лінії: [], штампи: [], перо: false, відповідь: "" }; с.лог = []; }
   async function виконати(с, о) {
     const хід = ++с.хід;
     const чекай = function (мс) { return new Promise(function (так, ні) { setTimeout(function () { if (с.хід === хід) так(); else ні("стоп"); }, мс); }); };
@@ -133,6 +151,7 @@
     let кроків = 0, досить = false;
     function умова(в) {
       if (!в) return false;
+      if (о.умови && о.умови[в.б]) return о.умови[в.б](с);
       const к = с.к;
       return в.б === "не" ? !умова(в.ум) : в.б === "межа" ? Math.abs(к.x) >= 212 || Math.abs(к.y) >= 160 : в.б === "жовтий" ? Math.hypot(к.x, к.y) >= 110 : в.б === "відповідь" ? String(к.відповідь) === в.v :
         в.б === "менше" ? с.фін < с.лист : в.б === "більше" ? с.фін > с.лист : false;
@@ -149,7 +168,7 @@
         case "наступний": к.номер = (к.номер || 0) + 1; с.лог.push("крила"); с.показати(); await чекай(60); break;
         case "чекати": с.лог.push("чекати"); await чекай(280); break;
         case "запитати": с.питання = в.v; с.малюй(); к.відповідь = await new Promise(function (так) { с.відповісти = так; }); if (с.хід !== хід) throw "стоп"; с.питання = ""; с.лог.push("відповідь:" + к.відповідь); с.малюй(); await чекай(250); break;
-        case "крок": { const x = к.x, y = к.y; к.x = Math.max(-215, Math.min(215, x + Math.cos(к.кут) * v)); к.y = Math.max(-165, Math.min(165, y + Math.sin(к.кут) * v)); if (к.перо) к.лінії.push([x, y, к.x, к.y]); с.лог.push("крок"); с.показати(); await чекай(о.швидко || 260); break; }
+        case "крок": { const x = к.x, y = к.y; к.x = Math.max(-215, Math.min(215, x + Math.cos(к.кут) * v)); к.y = Math.max(-165, Math.min(165, y + Math.sin(к.кут) * v)); if (к.перо) к.лінії.push([x, y, к.x, к.y, к.колір]); с.лог.push("крок"); с.показати(); await чекай(о.швидко || 260); break; }
         case "поворот": к.кут += v * Math.PI / 180; с.лог.push("поворот"); с.показати(); await чекай(о.швидко || 200); break;
         case "центр": к.x = к.y = 0; break;
         case "початок": к.x = -200; к.y = 100; с.показати(); await чекай(250); break;
@@ -164,6 +183,7 @@
         case "повтори": for (let і = 0; і < Math.min(60, Math.max(0, Math.floor(v))) && !досить; і++) { await тіло(в.тіло); await чекай(20); } break;
         case "доки": for (let і = 0; і < 60 && !умова(в.ум) && !досить; і++) { await тіло(в.тіло); await чекай(20); } if (умова(в.ум)) с.лог.push("межа"); break;
         case "завжди": for (let і = 0; і < (о.разів ? о.разів(с) : 10) && !досить; і++) { await тіло(в.тіло); await чекай(10); } break;
+        default: if (о.виконай) await о.виконай(в, с, чекай);
       }
     }
     try { await чекай(150); await тіло(с.скрипт); await чекай(250); } catch (e) { if (e === "стоп") return; throw e; }
@@ -419,4 +439,6 @@
     return svg(480, 300, '<svg width="480" height="300" viewBox="0 30 480 300" preserveAspectRatio="xMidYMid slice">' + КРАЇ[с.край][1] + "</svg>" + (с.н >= 5 ? '<g transform="translate(' + (240 + с.хx - 60) + " " + (150 + с.хy - 40) + ') scale(.8)">' + А.хмара(0, 0, 1) + "</g>" : "") +
       '<g transform="translate(' + (240 + с.x) + " " + (150 + с.y) + ')">' + птах(с.крила) + '</g><rect x="10" y="10" width="112" height="32" rx="9" fill="#fff" opacity=".9"/>' + т(66, 32, 18, КРАЇ[с.край][0], "k") + (с.н >= 5 ? '<rect x="348" y="10" width="122" height="32" rx="9" fill="#f6b26b"/>' + т(409, 32, 18, "Хмарки: " + с.хмарки, "k") : ""), "Гра «Подорож Україною»");
   }
+  /* Ці ж блоки — для тренажерів 5 класу (js/games-5-skretch.js) */
+  ІГРИ.деталіС = { скретч: скретч, Б: Б, блок: блок, вузол: вузол, є: є, обійти: обійти, намалюйБлок: намалюйБлок, контури: контури, стежитиЗаРозміром: стежитиЗаРозміром, хмарка: хмарка, новаСцена: новаСцена };
 })();
