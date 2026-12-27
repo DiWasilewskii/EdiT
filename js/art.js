@@ -204,5 +204,70 @@
     "2-14": А.принтер(66, 40, 1.95) + '<path d="M150 224H362L378 304H134Z" fill="#fff"/><path d="M158 232H354L366 298H146Z" fill="#bfe3f3"/><path d="M151 274H361L366 298H146Z" fill="#6f9f4a"/><circle cx="326" cy="248" r="11" fill="#ffd45e"/><path d="M212 252L246 234L280 252V282H212Z" fill="#FAF8F3"/><path d="M204 254L246 232L288 254Z" fill="#c8451f"/><rect x="236" y="262" width="18" height="20" fill="#8f5a2c"/>'
   };
 
+  /* =================================================================
+     3 КЛАС: предмети для тренажерів (js/games-3.js) і обкладинки
+     ================================================================= */
+  /* Пристрої, поле 120×90 */
+  А.пристрої = {
+    клавіатура: А.клавіатура(4, 26, 112),
+    миша: А.миша(38, 22, .85),
+    мікрофон: '<rect x="44" y="4" width="32" height="48" rx="16" fill="url(#aMetal)"/><path d="M46 20H74M46 30H74" stroke="#5d564c" stroke-width="3"/><path d="M34 34V40a26 26 0 0 0 52 0V34" fill="none" stroke="#37322b" stroke-width="6" stroke-linecap="round"/><path d="M60 66V80" stroke="#37322b" stroke-width="6"/><rect x="36" y="78" width="48" height="9" rx="4.500" fill="#E8731C"/>',
+    камера: '<path d="M48 62H72L80 84H40Z" fill="#37322b"/><circle cx="60" cy="36" r="33" fill="url(#aBody)"/><circle cx="60" cy="36" r="21" fill="#FAF8F3"/><circle cx="60" cy="36" r="15" fill="#3b83c4"/><circle cx="60" cy="36" r="7" fill="#1C1A17"/><circle cx="66" cy="29" r="4" fill="#fff"/><circle cx="84" cy="14" r="4" fill="#8fc062"/>',
+    монітор: '<path d="M50 62H70L74 80H46Z" fill="#2d2924"/><rect x="34" y="78" width="52" height="8" rx="4" fill="#37322b"/><rect x="8" y="2" width="104" height="64" rx="8" fill="url(#aBody)"/><svg x="15" y="8" width="90" height="50">' + А.пейзаж(90, 54) + "</svg>",
+    колонки: [8, 64].map(function (x) { return '<rect x="' + x + '" y="6" width="48" height="78" rx="9" fill="url(#aBody)"/><circle cx="' + (x + 24) + '" cy="26" r="10" fill="#E8731C"/><circle cx="' + (x + 24) + '" cy="58" r="17" fill="#8b8378"/><circle cx="' + (x + 24) + '" cy="58" r="8" fill="#1C1A17"/>'; }).join(""),
+    принтер: А.принтер(10, 8, .5) + '<path d="M32 58H88L92 86H28Z" fill="#fff"/><path d="M40 66H80M39 75H70" stroke="#4F7A30" stroke-width="4"/>'
+  };
+  А.ноутбук = function (x, y, к, вміст) {
+    return місце(x, y, к, '<rect x="16" width="148" height="98" rx="9" fill="url(#aBody)"/><svg x="24" y="8" width="132" height="82">' + (вміст || А.пейзаж(132, 82)) + '</svg><path d="M14 98H166L180 114a5 5 0 0 1-5 6H5a5 5 0 0 1-5-6Z" fill="#8b8378"/><path d="M70 108H110" stroke="#5d564c" stroke-width="5" stroke-linecap="round"/>');
+  };
+  А.планшет = function (x, y, к, вміст) {
+    return місце(x, y, к, '<rect width="84" height="116" rx="11" fill="url(#aBody)"/><svg x="8" y="10" width="68" height="90">' + (вміст || А.пейзаж(150, 90)) + '</svg><circle cx="42" cy="108" r="4" fill="#8b8378"/>');
+  };
+  А.роутер = function (x, y, к) {
+    return місце(x, y, к, '<path d="M18 40V4M102 40V4" stroke="#37322b" stroke-width="7" stroke-linecap="round"/><rect y="36" width="120" height="36" rx="11" fill="#FAF8F3"/><rect y="58" width="120" height="14" rx="7" fill="#d9cba9"/><g fill="#8fc062"><circle cx="20" cy="50" r="4.500"/><circle cx="36" cy="50" r="4.500"/></g><circle cx="52" cy="50" r="4.500" fill="#E8731C"/>');
+  };
+  А.глобус = function (x, y, к) {
+    return місце(x, y, к, '<circle cx="50" cy="50" r="50" fill="#3b83c4"/><path d="M14 26Q38 6 46 26Q42 44 24 44Q14 60 6 42ZM62 42Q90 34 97 54Q86 86 70 88Q62 74 66 62Q54 54 62 42Z" fill="#6f9f4a"/><path d="M50 0Q14 50 50 100Q86 50 50 0M0 50H100" fill="none" stroke="#fff" stroke-width="2.500" opacity=".7"/>');
+  };
+  А.хмара = function (x, y, к) {
+    return місце(x, y, к, '<path d="M34 88a28 28 0 0 1-4-56A40 40 0 0 1 104 24A32 32 0 0 1 126 88Z" fill="#fff"/><path d="M34 88a28 28 0 0 1-26-18Q70 84 152 66A32 32 0 0 1 126 88Z" fill="#bfe3f3"/>');
+  };
+  А.кіт = '<path d="M26 96Q22 58 60 56Q98 58 94 96Z" fill="#E8731C"/><path d="M92 88Q116 82 108 58" fill="none" stroke="#E8731C" stroke-width="9" stroke-linecap="round"/><path d="M32 40L30 8L48 20H72L90 8L88 40Q88 64 60 64T32 40Z" fill="#f4933f"/><path d="M54 20L56 32M60 19V33M66 20L64 32" stroke="#8f3f1e" stroke-width="3.500" stroke-linecap="round"/><circle cx="48" cy="40" r="4.500" fill="#1C1A17"/><circle cx="72" cy="40" r="4.500" fill="#1C1A17"/><path d="M56 47H64L60 52Z" fill="#8f3f1e"/><path d="M42 50L24 46M42 54L25 57M78 50L96 46M78 54L95 57" stroke="#FAF8F3" stroke-width="2"/>';
+  А.долоня = '<path d="M34 96Q18 78 14 58Q18 50 26 58L34 66V22Q40 12 47 22V52V14Q54 4 61 14V52V18Q68 9 74 19V55L76 32Q83 24 89 33L88 68Q86 88 78 96Z" fill="#f7cba4" stroke="#d99a6c" stroke-width="3" stroke-linejoin="round"/>';
+  А.зірка = "M60 6L76 42L114 46L85 71L94 108L60 88L26 108L35 71L6 46L44 42Z";
+  /* Склянка соку, поле 60×90 */
+  А.сік = '<path d="M36 26L46 -8L58 -12" fill="none" stroke="#d8412a" stroke-width="5" stroke-linecap="round"/><path d="M6 12H54L48 86H12Z" fill="#fff" opacity=".75"/><path d="M8 30H52L47 82H13Z" fill="#f4933f"/><path d="M6 12H54L48 86H12Z" fill="none" stroke="#fff" stroke-width="3"/>';
+  /* Малюнок із клітинок: рядки з 0 і 1 */
+  А.серце = ["0110110", "1111111", "1111111", "0111110", "0011100", "0001000"];
+
+  function картка(x, y, поворот, вміст, тло) {
+    return '<g transform="translate(' + x + " " + y + ") rotate(" + поворот + ' 70 62)"><rect x="4" y="8" width="140" height="124" rx="22" fill="#1C1A17" opacity=".22"/><rect width="140" height="124" rx="22" fill="' + (тло || ПАП) + '"/>' + вміст + "</g>";
+  }
+  function напис(x, y, р, т, к, як) { return '<text x="' + x + '" y="' + y + '" text-anchor="' + (як || "middle") + '" font-size="' + р + '" font-weight="800" fill="' + (к || ТЕМ) + '">' + т + "</text>"; }
+  function рядкиТексту(x, y, ш, n, крок, к) { return повтор(n, function (і) { return '<path d="M' + x + " " + (y + і * крок) + "h" + (і === n - 1 ? ш * .6 : ш) + '" stroke="' + (к || ДЖ) + '" stroke-width="7" stroke-linecap="round" opacity=".6"/>'; }); }
+
+  Object.assign(А.обкладинки, {
+    "3-1": картка(20, 14, -6, напис(70, 76, 34, "Привіт!")) + картка(190, 2, 3, місце(16, 20, 1.35, А.малюнок(0, 0, 1)), "#bfe3f3") + картка(360, 18, 7, напис(70, 86, 62, "25", ОР)) +
+      картка(98, 164, -4, місце(38, 26, 1.8, А.нота(0, 0, 1)), "#dcebcb") + картка(286, 166, 5, місце(16, 8, 1, А.долоня), "#ffe3c7"),
+    "3-2": А.хмара(300, 0, 1.45) + А.монітор(16, 40, 270, 190, А.пейзаж(250, 166) + місце(76, 38, 1.1, А.папка(0, 0, 1))) + '<g transform="rotate(-14 410 220)">' + А.флешка(322, 184, 2) + "</g>" +
+      '<path d="M296 128Q330 96 356 118M344 108L358 119L342 128" fill="none" stroke="#1C1A17" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>',
+    "3-3": А.монітор(66, 6, 390, 250, стіл(370, 226)) + '<rect x="84" y="62" width="176" height="156" rx="12" fill="#1F3A2B"/>' + ["малювання", "калькулятор", "браузер"].map(function (з, і) { return '<rect x="93" y="' + (72 + і * 46) + '" width="158" height="40" rx="9" fill="#fff" opacity=".16"/>' + місце(100, 76 + і * 46, .66, А.значки[з]) + '<rect x="142" y="' + (87 + і * 46) + '" width="' + [92, 72, 84][і] + '" height="9" rx="4" fill="#FAF8F3"/>'; }).join("") +
+      '<rect x="300" y="58" width="132" height="112" rx="10" fill="#FAF8F3"/>' + повтор(3, function (і) { return '<rect x="' + 310 + '" y="' + (68 + і * 33) + '" width="112" height="26" rx="6" fill="' + (і === 1 ? "#ffb67a" : "#efe7d6") + '"/>'; }) + А.миша(446, 214, .9),
+    "3-4": А.ноутбук(150, 70, 1.5) + А.планшет(18, 96, 1.25, місце(0, 0, 1, '<rect width="150" height="90" fill="#cfe0b0"/>' + місце(12, 22, .95, А.значки.калькулятор))) + місце(398, 14, 1, А.пристрої.колонки) + місце(400, 200, 1, А.пристрої.принтер) + місце(206, -6, .85, А.пристрої.камера),
+    "3-5": '<g fill="none" stroke="#1C1A17" stroke-width="6"><path d="M260 90V160"/><path d="M226 196H130V210"/></g><g fill="none" stroke="#FAF8F3" stroke-width="7" stroke-linecap="round"><path d="M330 168q18 16 18 36M346 154q28 22 28 54M362 140q38 30 38 72"/></g>' + А.глобус(208, -4, 1.04) + А.роутер(194, 140, 1.1) + А.монітор(16, 128, 150, 118, стіл(130, 94)) + А.планшет(420, 160, 1.1) + А.ноутбук(212, 236, .56),
+    "3-6": '<g fill="none" stroke="#FAF8F3" stroke-width="4" opacity=".85"><path d="M400 150L400 -4M400 150L510 40M400 150L518 170M400 150L470 300M400 150L330 306M400 150L300 30"/><path d="M400 100L438 112L448 158L424 192L380 188L364 112Z"/><path d="M400 52L472 78L494 168L448 252L354 254L330 70Z"/></g>' + А.вікно(14, 34, 330, 240, "Браузер", '<rect x="30" y="72" width="298" height="30" rx="15" fill="#fff" stroke="#E8731C" stroke-width="3"/>' + напис(48, 93, 16, "zviri.test", ТЕМ, "start") + місце(34, 118, 1.15, А.кіт) + рядкиТексту(190, 132, 124, 4, 26) + '<path d="M190 236h96" stroke="#2467a5" stroke-width="8" stroke-linecap="round"/>') + місце(382, 130, .8, '<circle cx="24" cy="24" r="26" fill="#1C1A17" opacity=".2"/>' + А.значки.браузер),
+    "3-7": А.серце.map(function (р, y) { return р.split("").map(function (з, x) { return '<rect x="' + (18 + x * 38) + '" y="' + (32 + y * 38) + '" width="34" height="34" rx="7" fill="' + (з === "1" ? "#d8412a" : "#FAF8F3") + '"/>'; }).join("") + напис(310, 60 + y * 38, 28, р, ТЕМ, "start"); }).join("").replace(/font-weight/g, 'letter-spacing="8" font-weight'),
+    "3-8": А.монітор(118, 20, 290, 206, '<rect width="270" height="182" fill="#dcebcb"/>' + А.щит(75, 18, 1, 5)) + місце(28, 176, 1.1, А.сік) + '<circle cx="62" cy="222" r="60" fill="none" stroke="#a8231a" stroke-width="11"/><path d="M20 264L104 180" stroke="#a8231a" stroke-width="11"/>' + місце(416, 148, 1, '<circle cx="46" cy="66" r="50" fill="#FAF8F3" stroke="#1F3A2B" stroke-width="8"/><path d="M46 34V68L68 80" fill="none" stroke="#E8731C" stroke-width="8" stroke-linecap="round"/><rect x="34" y="-4" width="24" height="14" rx="4" fill="#1F3A2B"/>'),
+    "3-9": А.вікно(16, 16, 350, 254, "Пошук", '<rect x="36" y="62" width="310" height="44" rx="22" fill="#fff" stroke="#E8731C" stroke-width="4"/>' + напис(58, 91, 20, "скільки живе черепаха", ТЕМ, "start") + повтор(3, function (і) { return '<path d="M42 ' + (134 + і * 44) + 'h150" stroke="#2467a5" stroke-width="8" stroke-linecap="round"/><path d="M42 ' + (152 + і * 44) + 'h' + (270 - і * 40) + '" stroke="#1F3A2B" stroke-width="6" stroke-linecap="round" opacity=".45"/>'; })) +
+      '<path d="M442 236L496 296" stroke="#37322b" stroke-width="22" stroke-linecap="round"/><circle cx="394" cy="184" r="70" fill="#dff1fa" opacity=".92"/><circle cx="394" cy="184" r="70" fill="none" stroke="#37322b" stroke-width="14"/>' + місце(364, 128, .6, А.замок(0, 6, 1, "#5f9139")),
+    "3-10": '<rect x="86" y="12" width="310" height="290" rx="12" fill="#1C1A17" opacity=".22"/><rect x="78" y="4" width="310" height="290" rx="12" fill="url(#aPaper)"/>' + напис(233, 62, 34, "Мій кіт", ОР) + рядкиТексту(112, 104, 240, 4, 32) + '<path d="M270 184V218" stroke="#E8731C" stroke-width="6"/>' + місце(116, 226, .6, А.кіт) +
+      картка(12, 60, -8, напис(70, 92, 84, "Ж"), "#ffcf6b").replace('<g transform="', '<g transform="scale(.8) ') + картка(420, 150, 8, '<text x="70" y="92" text-anchor="middle" font-size="84" font-style="italic" font-weight="800" fill="#1C1A17">К</text>', "#dcebcb").replace('<g transform="', '<g transform="scale(.9) ') + '<g transform="rotate(34 440 70)"><rect x="420" y="-10" width="34" height="112" fill="#E8731C"/><path d="M420 102H454L437 138Z" fill="#f7cba4"/><path d="M431 125H443L437 138Z" fill="#1C1A17"/><rect x="420" y="-24" width="34" height="18" rx="5" fill="#f4a3b8"/></g>',
+    "3-11": '<rect x="118" y="12" width="290" height="290" rx="12" fill="#1C1A17" opacity=".22"/><rect x="110" y="4" width="290" height="290" rx="12" fill="url(#aPaper)"/>' + рядкиТексту(140, 40, 230, 2, 26) + місце(132, 92, 2.1, А.малюнок(0, 0, 1)) + '<path d="M132 92H300V222H132Z" fill="none" stroke="#3b83c4" stroke-width="4"/><g fill="#fff" stroke="#3b83c4" stroke-width="4"><circle cx="132" cy="92" r="8"/><circle cx="300" cy="92" r="8"/><circle cx="132" cy="222" r="8"/><circle cx="300" cy="222" r="8"/></g>' + рядкиТексту(140, 252, 200, 2, 24) +
+      місце(330, 74, 1.4, '<path d="' + А.зірка + '" fill="#ffd45e" stroke="#1C1A17" stroke-width="4" stroke-linejoin="round"/>') + '<circle cx="56" cy="84" r="44" fill="#3b83c4"/><path d="M14 236H64V212L108 250L64 288V264H14Z" fill="#5f9139"/>',
+    "3-12": '<rect x="106" y="10" width="316" height="296" rx="14" fill="#1C1A17" opacity=".22"/><rect x="98" y="2" width="316" height="296" rx="14" fill="#FAF8F3"/>' + повтор(4, function (р) { return повтор(4, function (с) { const x = 162 + с * 61, y = 58 + р * 58; return '<rect x="' + x + '" y="' + y + '" width="57" height="54" rx="7" fill="' + (с === 1 && р === 2 ? ОР : с === 1 || р === 2 ? "#ffd9b5" : "#bfe3f3") + '"/>'; }); }) + повтор(4, function (і) { return напис(190 + і * 61, 44, 30, "АБВГ"[і]) + напис(131, 96 + і * 58, 30, і + 1); }) + '<path d="M230 200H272L264 216H238ZM248 198V180L264 194Z" fill="#fff"/>',
+    "3-13": '<rect x="66" y="24" width="330" height="252" rx="18" fill="#1C1A17" opacity=".22"/><rect x="58" y="16" width="330" height="252" rx="18" fill="url(#aPaper)"/><rect x="72" y="30" width="302" height="224" rx="10" fill="none" stroke="#E8731C" stroke-width="5"/>' + напис(223, 86, 36, "Я вмію!") + повтор(4, function (і) { return '<path d="M104 ' + (121 + і * 32) + 'l8 9l15-18" fill="none" stroke="#5f9139" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M146 ' + (121 + і * 32) + 'h' + [150, 120, 164, 96][і] + '" stroke="#1F3A2B" stroke-width="8" stroke-linecap="round" opacity=".6"/>'; }) +
+      '<path d="M392 196L364 300L402 278L432 304L440 200Z" fill="#c8451f"/><circle cx="412" cy="156" r="68" fill="url(#aFold)"/><circle cx="412" cy="156" r="53" fill="#ffe08f"/>' + місце(370, 112, .7, '<path d="' + А.зірка + '" fill="#E8731C"/>')
+  });
+
   window.АРТ = А;
 })();

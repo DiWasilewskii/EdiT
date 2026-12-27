@@ -374,13 +374,17 @@
      ================================================================= */
   const ПРОГРАМИ = { малювання: "Малювання", калькулятор: "Калькулятор", браузер: "Браузер", папка: "Мої малюнки", флешка: "Флешка" };
 
+  /* Папка, яку учень створив сам, має код "нова:Назва" */
+  function назваЗ(з) { return ПРОГРАМИ[з] || esc(з.slice(5)); }
+  function значокЗ(з) { return А.значки[з] || А.значки.папка; }
+
   function ПК(місце, о) {
-    const п = { файли: о.файли ? о.файли.slice() : [], увімкнено: !о.вимкнений, монітор: !о.вимкнений, готовий: !о.вимкнений };
+    const п = { о: о, наФлешці: [], поточна: "", файли: о.файли ? о.файли.slice() : [], увімкнено: !о.вимкнений, монітор: !о.вимкнений, готовий: !о.вимкнений };
     const подія = о.подія;
     let верх = 1, меню = false, таймер = null;
     const вікна = {};
     місце.innerHTML = '<div class="pc' + (о.блок || о.принтер ? " pc--side" : "") + '"><div class="pc-mon"><div class="pc-scr">' +
-      '<svg class="pc-wall" viewBox="0 0 300 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + А.пейзаж(300, 180) + '</svg><div class="pc-icons"></div><div class="pc-wins"></div><div class="pc-menu" hidden></div>' +
+      '<svg class="pc-wall" viewBox="0 0 300 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' + А.пейзаж(300, 180) + '</svg><div class="pc-icons"></div><div class="pc-wins"></div><div class="pc-menu" hidden></div><div class="pc-ctx" hidden></div>' +
       '<div class="pc-bar"><button type="button" class="pc-start">' + svg(48, 48, А.значки.пуск) + 'Пуск</button><div class="pc-tasks"></div><button type="button" class="pc-clock" aria-label="Годинник, 10:25">10:25</button></div>' +
       '<div class="pc-dlg" hidden></div><div class="pc-black" hidden></div></div><button type="button" class="pc-mbtn" aria-label="Кнопка монітора"></button></div><div class="pc-stand" aria-hidden="true"></div>' +
       '<div class="pc-extra"></div></div>';
@@ -389,13 +393,13 @@
 
     let значки = о.іконки.slice();
     function малюйЗначки() {
-      іконки.innerHTML = значки.map(function (з) { return '<button type="button" class="pc-ico" data-app="' + з + '">' + svg(48, 48, А.значки[з]) + "<span>" + ПРОГРАМИ[з] + "</span></button>"; }).join("");
+      іконки.innerHTML = значки.map(function (з) { return '<button type="button" class="pc-ico" data-app="' + esc(з) + '">' + svg(48, 48, значокЗ(з)) + "<span>" + назваЗ(з) + "</span></button>"; }).join("");
     }
     малюйЗначки();
     п.додатиЗначок = function (з) { if (значки.indexOf(з) === -1) { значки.push(з); малюйЗначки(); } };
 
     function малюйЗадачі() {
-      задачі.innerHTML = Object.keys(вікна).map(function (з) { return '<button type="button" data-task="' + з + '" class="' + (вікна[з].hidden ? "" : "is-on") + '" aria-label="' + ПРОГРАМИ[з] + '">' + svg(48, 48, А.значки[з]) + "<span>" + ПРОГРАМИ[з] + "</span></button>"; }).join("");
+      задачі.innerHTML = Object.keys(вікна).map(function (з) { return '<button type="button" data-task="' + esc(з) + '" class="' + (вікна[з].hidden ? "" : "is-on") + '" aria-label="' + назваЗ(з) + '">' + svg(48, 48, значокЗ(з)) + "<span>" + назваЗ(з) + "</span></button>"; }).join("");
     }
     function наверх(в) { в.style.zIndex = ++верх; }
 
@@ -404,12 +408,13 @@
       const в = document.createElement("section");
       в.className = "pw pw--" + Object.keys(ПРОГРАМИ).indexOf(з);
       в.dataset.app = з;
-      в.setAttribute("aria-label", "Вікно " + ПРОГРАМИ[з]);
-      в.innerHTML = '<header class="pw-head"><span>' + svg(48, 48, А.значки[з]) + "<b>" + ПРОГРАМИ[з] + '</b></span><button type="button" data-w="min" aria-label="Згорнути"><i class="i-min"></i></button><button type="button" data-w="max" aria-label="Розгорнути"><i class="i-max"></i></button><button type="button" data-w="close" aria-label="Закрити"><i class="i-x"></i></button></header><div class="pw-body"></div>';
+      в.setAttribute("aria-label", "Вікно " + назваЗ(з));
+      в.innerHTML = '<header class="pw-head"><span>' + svg(48, 48, значокЗ(з)) + "<b>" + назваЗ(з) + '</b></span><button type="button" data-w="min" aria-label="Згорнути"><i class="i-min"></i></button><button type="button" data-w="max" aria-label="Розгорнути"><i class="i-max"></i></button><button type="button" data-w="close" aria-label="Закрити"><i class="i-x"></i></button></header><div class="pw-body"></div>';
       вікна[з] = в;
       вікнаEl.appendChild(в);
       наверх(в);
-      ВМІСТ[з](в.querySelector(".pw-body"), п, подія);
+      if (ВМІСТ[з]) ВМІСТ[з](в.querySelector(".pw-body"), п, подія);
+      else в.querySelector(".pw-body").innerHTML = '<p class="pf-no">Папка поки порожня.</p>';
       малюйЗадачі();
       подія("відкрито:" + з);
       return в;
@@ -427,11 +432,12 @@
       if (поле) { поле.focus({ preventScroll: true }); поле.onkeydown = function (e) { if (e.key === "Enter") { e.preventDefault(); діалог.querySelector(".go").click(); } }; }
     };
     п.закритиДіалог = function () { діалог.hidden = true; };
-    п.освіжитиПапку = function () { const с = вікнаEl.querySelector('[data-app="папка"] .pfs'); if (с) с.innerHTML = мініатюри(п.файли, "o"); };
+    п.освіжитиПапку = function () { const с = вікнаEl.querySelector('[data-app="папка"] .pfs'); if (с) с.innerHTML = мініатюри(п.файли, "o"); const ф = вікнаEl.querySelector('[data-app="флешка"] .pw-body'); if (ф) ВМІСТ["флешка"](ф, п); };
     п.показатиМалюнок = function (ф) {
       const в = п.відкрити("малювання"), c = в.querySelector("canvas"), зобр = new Image();
       зобр.onload = function () { const x = c.getContext("2d"); x.fillStyle = "#fff"; x.fillRect(0, 0, c.width, c.height); x.drawImage(зобр, 0, 0, c.width, c.height); };
       зобр.src = ф.дані;
+      п.поточна = ф.назва;
       в.querySelector(".pw-head b").textContent = ф.назва + " — Малювання";
       подія("файл");
     };
@@ -448,10 +454,47 @@
       таймер = setTimeout(function () { чорний.innerHTML = ""; п.увімкнено = п.готовий = false; оновити(); подія("вимкнено"); }, 1600);
     };
 
+    /* Контекстне меню: права кнопка миші, а на планшеті — довге натискання */
+    const екран = $(".pc-scr"), ктх = $(".pc-ctx");
+    let довге = null, відпущено = 0;
+    function показатиКонтекст(e) {
+      if (!о.контекст || !ктх.hidden || e.target.closest(".pw,.pc-bar,.pc-menu,.pc-dlg,.pc-black")) return;
+      if (меню) показатиМеню(false);
+      const р = екран.getBoundingClientRect();
+      ктх.innerHTML = '<button type="button" data-k="створити">Створити папку</button><button type="button" data-k="тло">Змінити тло</button><button type="button" data-k="оновити">Оновити</button>';
+      ктх.hidden = false;
+      ктх.style.left = Math.max(4, Math.min(e.clientX - р.left, р.width - ктх.offsetWidth - 4)) + "px";
+      ктх.style.top = Math.max(4, Math.min(e.clientY - р.top, р.height - ктх.offsetHeight - 54)) + "px";
+      подія("контекст");
+    }
+    function закритиКонтекст() { if (ктх.hidden) return false; ктх.hidden = true; подія("контекст-закрито"); return true; }
+    if (о.контекст) {
+      екран.addEventListener("contextmenu", function (e) { e.preventDefault(); показатиКонтекст(e); });
+      екран.addEventListener("pointerdown", function (e) { if (e.pointerType === "touch") довге = setTimeout(function () { довге = null; показатиКонтекст(e); відпущено = Infinity; }, 550); });
+      ["pointerup", "pointercancel"].forEach(function (н) { екран.addEventListener(н, function () { clearTimeout(довге); if (відпущено === Infinity) відпущено = Date.now(); }); });
+    }
+    function наEsc(e) { if (e.key === "Escape" && видно(місце)) { if (!закритиКонтекст() && меню) { показатиМеню(false); подія("пуск-закрито"); } } }
+    document.addEventListener("keydown", наEsc);
+    const Т = ["", "hue-rotate(300deg)", "hue-rotate(150deg)", "saturate(.3) brightness(.7)"];
+    let тло = 0;
+    function зКонтексту(що) {
+      ктх.hidden = true;
+      if (що === "тло") { тло = (тло + 1) % Т.length; $(".pc-wall").style.filter = Т[тло]; подія("тло"); }
+      if (що === "оновити") подія("оновити");
+      if (що === "створити") п.діалог("<h4>Нова папка</h4><label>Назва папки<input maxlength=\"16\" autocomplete=\"off\" placeholder=\"Наприклад, Школа\"></label><div><button type=\"button\" class=\"go\" data-d=\"так\">Створити</button><button type=\"button\" data-d=\"скасувати\">Скасувати</button></div>", { так: function (_, д) {
+        const н = д.querySelector("input").value.trim();
+        if (!н) { подія("без-імені"); return; }
+        п.закритиДіалог(); п.додатиЗначок("нова:" + н); подія("нова-папка");
+      } });
+    }
+
     let останнійЗначок = "", коли = 0;
     місце.onclick = function (e) {
       const т = e.target;
       let к;
+      if (Math.abs(Date.now() - відпущено) < 350) { відпущено = 0; return; }   // це кінець довгого натискання
+      if ((к = т.closest("[data-k]"))) { зКонтексту(к.dataset.k); return; }
+      if (закритиКонтекст()) return;
       if (меню && !т.closest(".pc-menu,.pc-start")) показатиМеню(false);
       if ((к = т.closest(".pc-ico"))) {
         іконки.querySelectorAll(".pc-ico").forEach(function (з) { з.classList.toggle("is-sel", з === к); });
@@ -489,7 +532,7 @@
     }
     п.оновити = оновити;
     п.завантажити = function () { оновити(); clearTimeout(таймер); таймер = setTimeout(function () { п.готовий = true; оновити(); подія("завантажено"); }, 5000); };
-    п.стоп = function () { clearTimeout(таймер); };
+    п.стоп = function () { clearTimeout(таймер); clearTimeout(довге); document.removeEventListener("keydown", наEsc); };
     оновити();
     return п;
   }
@@ -501,7 +544,8 @@
   const ВМІСТ = {
     "малювання": function (б, п, подія) {
       const К = ["#1C1A17", "#d8412a", "#E8731C", "#ffd45e", "#4F7A30", "#3b83c4"];
-      let колір = К[1], малюю = false, було = null;
+      let колір = К[1], малюю = false, було = null, куди = "диск";
+      п.поточна = "";
       б.innerHTML = '<div class="pp-top"><button type="button" class="pp-file">Файл</button><div class="pp-menu" hidden><button type="button" data-f="зберегти">Зберегти як</button><button type="button" data-f="відкрити">Відкрити</button><button type="button" data-f="друк">Друк</button></div>' +
         К.map(function (к, і) { return '<button type="button" class="pp-c' + (і === 1 ? " is-on" : "") + '" data-c="' + к + '" style="background:' + к + '" aria-label="Колір ' + ["чорний", "червоний", "помаранчевий", "жовтий", "зелений", "синій"][і] + '"></button>'; }).join("") + '</div><canvas width="480" height="250" aria-label="Полотно для малювання"></canvas>';
       const c = б.querySelector("canvas"), x = c.getContext("2d"), мФайл = б.querySelector(".pp-menu");
@@ -516,14 +560,17 @@
         if (!к) return;
         if (к.classList.contains("pp-file")) { мФайл.hidden = !мФайл.hidden; if (!мФайл.hidden) подія("меню-файл"); }
         if (к.dataset.c) { колір = к.dataset.c; б.querySelectorAll(".pp-c").forEach(function (з) { з.classList.toggle("is-on", з === к); }); }
-        if (к.dataset.f === "зберегти") п.діалог("<h4>Зберегти як</h4><p>Папка: <b>Мої малюнки</b></p><label>Ім'я файлу<input id=\"pcName\" maxlength=\"20\" autocomplete=\"off\" placeholder=\"Наприклад, сонечко\"></label><div><button type=\"button\" class=\"go\" data-d=\"так\">Зберегти</button><button type=\"button\" data-d=\"скасувати\">Скасувати</button></div>", { так: function (_, діалог) {
+        if (к.dataset.f === "зберегти") { куди = "диск"; п.діалог("<h4>Зберегти як</h4>" + (п.о.місця && п.флешка ? '<p class="pd-where"><button type="button" class="is-on" data-d="диск">Диск</button><button type="button" data-d="флешка">Флешка</button></p>' : "<p>Папка: <b>Мої малюнки</b></p>") + "<label>Ім'я файлу<input id=\"pcName\" maxlength=\"20\" autocomplete=\"off\" placeholder=\"Наприклад, сонечко\" value=\"" + esc(п.поточна) + "\"></label><div><button type=\"button\" class=\"go\" data-d=\"так\">Зберегти</button><button type=\"button\" data-d=\"скасувати\">Скасувати</button></div>", { диск: місцеЗбереження, флешка: місцеЗбереження, так: function (_, діалог) {
           const назва = діалог.querySelector("input").value.trim();
           if (!назва) { подія("без-імені"); return; }
-          п.файли = п.файли.filter(function (ф) { return ф.назва !== назва; });
-          п.файли.push({ назва: назва, дані: c.toDataURL() });
+          const список = куди === "флешка" ? п.наФлешці : п.файли, старий = список.findIndex(function (ф) { return ф.назва === назва; });
+          if (старий !== -1) список.splice(старий, 1);
+          список.push({ назва: назва, дані: c.toDataURL() });
+          п.поточна = назва;
           б.parentNode.querySelector(".pw-head b").textContent = назва + " — Малювання";
-          п.закритиДіалог(); п.освіжитиПапку(); подія("збережено");
-        } });
+          п.закритиДіалог(); п.освіжитиПапку(); подія(куди === "флешка" ? "збережено-флешка" : "збережено");
+        } }); }
+        function місцеЗбереження(кн, діалог) { куди = кн.dataset.d; діалог.querySelectorAll(".pd-where button").forEach(function (з) { з.classList.toggle("is-on", з === кн); }); }
         if (к.dataset.f === "відкрити") п.діалог('<h4>Відкрити</h4><div class="pfs">' + мініатюри(п.файли, "d") + '</div><div><button type="button" data-d="скасувати">Скасувати</button></div>', п.файли.reduce(function (д, ф, і) { д[і] = function () { п.закритиДіалог(); п.показатиМалюнок(ф); }; return д; }, {}));
         if (к.dataset.f === "друк") {
           let n = 3;
@@ -535,7 +582,7 @@
         }
       });
     },
-    "калькулятор": function (б) {
+    "калькулятор": function (б, п, подія) {
       let а = null, дія = "", ввід = "0", новий = true;
       б.innerHTML = '<output class="pc-disp">0</output><div class="pc-keys">' + ["7", "8", "9", "−", "4", "5", "6", "+", "1", "2", "3", "=", "0", "C"].map(function (к) { return '<button type="button" data-q="' + к + '">' + к + "</button>"; }).join("") + "</div>";
       б.addEventListener("click", function (e) {
@@ -546,6 +593,7 @@
         else if (q === "C") { а = null; дія = ""; ввід = "0"; новий = true; }
         else { if (дія && а !== null && !новий) ввід = String(дія === "+" ? а + Number(ввід) : а - Number(ввід)); а = Number(ввід); дія = q === "=" ? "" : q; новий = true; }
         б.querySelector("output").textContent = ввід;
+        if (q === "=") подія("рахую:" + ввід);
       });
     },
     "папка": function (б, п, подія) {
@@ -559,10 +607,11 @@
         function е() { п.показатиМалюнок(п.файли[і]); }
       });
     },
-    "флешка": function (б) {
-      б.innerHTML = '<div class="pfs">' + ["Казка", "Пісня", "Фото класу"].map(function (н, і) { return '<div class="pf">' + svg(80, 62, і === 2 ? А.малюнок(0, 0, 1) : і === 1 ? '<rect width="80" height="62" rx="4" fill="#E8D9B8"/>' + А.нота(20, 12, 1) : '<rect x="16" width="48" height="62" rx="4" fill="#fff"/><path d="M24 14H56M24 26H56M24 38H56M24 50H44" stroke="#1F3A2B" stroke-width="4"/>') + "<span>" + н + "</span></div>"; }).join("") + "</div>";
+    "флешка": function (б, п) {
+      б.innerHTML = '<div class="pfs">' + ["Казка", "Пісня", "Фото класу"].map(function (н, і) { return '<div class="pf">' + svg(80, 62, і === 2 ? А.малюнок(0, 0, 1) : і === 1 ? '<rect width="80" height="62" rx="4" fill="#E8D9B8"/>' + А.нота(20, 12, 1) : '<rect x="16" width="48" height="62" rx="4" fill="#fff"/><path d="M24 14H56M24 26H56M24 38H56M24 50H44" stroke="#1F3A2B" stroke-width="4"/>') + "<span>" + н + "</span></div>"; }).join("") + (п.наФлешці.length ? мініатюри(п.наФлешці, "f") : "") + "</div>";
     },
     "браузер": function (б, п, подія) {
+      if (п.о.сайт) { п.о.сайт(б, п, подія); return; }   // свій сайт тренажера (js/games-3.js)
       const С = [["Казка", "Про тигреня Тайгера", "Жило собі тигреня. Воно дуже любило читати, тому щодня відкривало нову сторінку…", "#E8731C"], ["Гра", "Відгадай загадку", "Без рук, без ніг, а ворота відчиняє. Що це? Вітер!", "#4F7A30"], ["Цікаво", "Факт про тигрів", "У кожного тигра свій малюнок смужок. Двох однакових не буває.", "#3b83c4"]];
       б.innerHTML = '<div class="pb-top"><button type="button" class="pb-back" aria-label="Назад" disabled>←</button><input class="pb-url" id="pcUrl" aria-label="Адресний рядок" placeholder="Впиши адресу сайту" autocomplete="off" autocapitalize="off" spellcheck="false"><button type="button" class="pb-go">Enter</button></div><div class="pb-page"><p class="pf-no">Впиши адресу сайту в рядок угорі.</p></div>';
       const url = б.querySelector("input"), стор = б.querySelector(".pb-page"), назад = б.querySelector(".pb-back");
@@ -613,6 +662,9 @@
       return д;
     };
   }
+
+  /* Спільні деталі для тренажерів інших класів (js/games-3.js) */
+  ІГРИ.деталі = { дошка: дошка, svg: svg, esc: esc, видно: видно, граПК: граПК };
 
   ІГРИ["стіл"] = граПК({
     пк: { іконки: ["малювання", "калькулятор", "папка", "браузер"] },
