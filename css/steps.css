@@ -1116,7 +1116,7 @@ button.vp-card:hover:not(:disabled) { translate: 0 -4px; }
 .vp-say--yes { background: #c5e6a6; } .vp-say--no { background: #ffc3b3; }
 .vp-say.is-over { scale: 1.08; }
 .vp .vp-say:disabled { filter: grayscale(.65) brightness(.93); }
-.vp-stamp { position: absolute; right: -10px; top: 14px; padding: 5px 14px; border: 4px solid; border-radius: 12px; background: #fff; font: 800 20px var(--font-head); rotate: 9deg; animation: vp-stamp .35s; }
+.vp-stamp { position: absolute; right: -10px; top: 14px; padding: 5px 14px; border: 4px solid; border-radius: 12px; background: #fff; font: 800 20px var(--font-head); rotate: 9deg; transform-origin: 100% 50%; animation: vp-stamp .35s; }
 .vp-stamp.is-yes { color: #477028; } .vp-stamp.is-no2 { color: #b3301c; }
 @keyframes vp-stamp { from { opacity: 0; transform: scale(2.4); } }
 .vp-why { font-size: 17px; font-weight: 600; line-height: 1.35; }
@@ -1466,3 +1466,134 @@ button.vp-card:active:not(:disabled) { translate: 0 5px; }
   .vp-tray--cards .vp-card.is-long:not(.vp-card--big) { font-size: 11.5px; letter-spacing: -.2px; }
 }
 .st-step .blk, .st-step .blk-cond { white-space: normal; }
+
+/* =====================================================================
+   6 КЛАС, теми 21–32: пошук Google та чат-боти (js/games-6.js)
+   ===================================================================== */
+.gb-scene .k6-i { flex: none; display: block; width: 48px; height: 48px; }
+.k6-i svg { display: block; width: 100%; height: 100%; }
+.gb-scene .k6-i svg text { fill: #1C1A17; }
+.gb-scene > .k6-msg + *, .k6-end > * + * { margin-top: 12px; }
+.k6-pane { padding: 16px 18px; border-radius: 18px; background: #FAF8F3; color: #1C1A17; font-size: 18px; box-shadow: 0 14px 28px -16px rgba(0, 0, 0, .8); }
+.k6-pane h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; color: inherit; font-size: 20px; }
+.k6-pane p { margin: 0; }
+.k6-pane mark, .k6-big mark { padding: 1px 6px; border-radius: 8px; background: #ffe3a8; color: inherit; }
+.k6-pane .k5-q { min-height: 48px; margin-bottom: 10px; font-size: 18px; }
+.k6-pane .k6-big { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-weight: 800; font-size: 21px; }
+.k6-pane + *, .k6-two + *, .k6-chat + *, .k6-cards + *, .k6-list + *, .k6-serp + * { margin-top: 12px; }
+.k6-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.k6-two .k6-pane { margin: 0; }
+.gb-scene .k6-art .k6-i { width: 130px; height: 130px; margin: 0 auto; }
+.k6-index { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 12px; padding: 10px 12px; border-radius: 16px; background: #FAF8F3; color: #1C1A17; font-size: 16px; }
+.k6-index b { margin-right: 4px; }
+.k6-index span { padding: 3px 10px; border-radius: 10px; background: #e6eedb; font-weight: 700; }
+.k6-index .is-hit { background: #ffd08a; box-shadow: 0 0 0 2px var(--orange); }
+
+/* Чат */
+.k6-chat { display: grid; gap: 10px; }
+.k6-msg { display: flex; align-items: flex-end; gap: 8px; }
+.k6-msg > p { max-width: 82%; margin: 0; padding: 12px 16px; border-radius: 20px 20px 20px 4px; background: #FAF8F3; color: #1C1A17; font-size: 18px; line-height: 1.4; }
+.k6-msg.is-me { flex-direction: row-reverse; }
+.k6-msg.is-me > p { border-radius: 20px 20px 4px 20px; background: #dff3cf; }
+.k6-msg > .k6-letter { line-height: 2.3; }
+.k6-letter button { min-height: 34px; padding: 2px 8px; border: 2px dashed #8b9092; border-radius: 10px; background: #fff; color: inherit; font: inherit; font-weight: 800; }
+.k6-letter button:hover { border-color: var(--orange); background: #fff1de; }
+.k6-hid { color: #1C1A17; letter-spacing: -1px; }
+.k6-facts { flex: 1; min-width: 0; display: grid; gap: 6px; padding: 10px; border-radius: 20px 20px 20px 4px; background: #FAF8F3; }
+.k6-facts button { min-height: 44px; padding: 8px 12px; border: 2px solid #ddd5c3; border-radius: 12px; background: #fff; color: #1C1A17; font-size: 17px; font-weight: 700; text-align: left; overflow-wrap: anywhere; }
+.k6-facts button:hover { border-color: var(--orange); }
+.k6-facts .is-yes { border-color: #5f9139; background: #e4f2d6; }
+.k6-facts .is-no { border-color: #d8412a; background: #ffe1d8; }
+.k6-check { display: flex; align-items: center; gap: 12px; min-height: 84px; }
+
+/* Списки результатів і картки */
+.k6-list { display: grid; gap: 8px; }
+.k6-list > p, .k6-list > button { display: flex; align-items: center; gap: 10px; min-height: 56px; margin: 0; padding: 4px 14px 4px 8px; border: 0; border-radius: 14px; background: #FAF8F3; color: #1C1A17; font-size: 18px; font-weight: 700; text-align: left; transition: opacity .4s, transform .4s; }
+.k6-list > button:hover:not(:disabled) { box-shadow: 0 0 0 4px var(--orange); }
+.k6-list > button:disabled { opacity: .45; }
+.k6-list .is-gone { opacity: .25; transform: scale(.94); text-decoration: line-through; }
+.k6-list .is-hit { background: #dff3cf; }
+.k6-field { display: flex; align-items: center; gap: 8px; margin-bottom: 12px; padding: 4px 16px 4px 8px; border: 4px solid var(--orange); border-radius: 32px; background: #fff; }
+.k6-field input { flex: 1; min-width: 0; min-height: 48px; border: 0; background: none; color: #1C1A17; font: 700 19px var(--font-body, inherit); }
+.k6-field input:focus { outline: none; }
+.k6-field:focus-within { box-shadow: 0 0 0 4px #ffb67a; }
+.k6-photo { max-width: 300px; margin: 0 auto 8px; }
+.k6-photo svg { display: block; width: 100%; }
+.k6-serp { display: grid; gap: 10px; }
+.k6-serp button { display: grid; gap: 2px; padding: 12px 16px; border: 0; border-radius: 16px; background: #FAF8F3; color: #1C1A17; font-size: 17px; text-align: left; }
+.k6-serp button:hover { box-shadow: 0 0 0 4px var(--orange); }
+.k6-serp button > b { color: #1d5a94; font-size: 19px; }
+.k6-serp small { color: #33571a; font-size: 15px; }
+.k6-serp q { font-size: 20px; font-weight: 700; }
+.k6-serp .is-snip { grid-template-columns: 64px minmax(0, 1fr); column-gap: 12px; }
+.k6-serp .is-snip > * { grid-column: 2; }
+.gb-scene .k6-serp .k6-i { grid-column: 1; grid-row: 1 / span 3; width: 64px; height: 64px; }
+.k6-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.k6-cards--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.k6-cards button { display: flex; align-items: center; gap: 10px; min-height: 76px; padding: 10px 12px; border: 3px solid transparent; border-radius: 18px; background: #FAF8F3; color: #1C1A17; font-size: 16px; font-weight: 700; line-height: 1.3; text-align: left; overflow-wrap: anywhere; box-shadow: 0 6px 0 #b9ae97; }
+.k6-cards button span { min-width: 0; }
+.k6-cards--3 button { flex-direction: column; justify-content: center; text-align: center; overflow-wrap: break-word; }
+.gb-scene .k6-cards--3 .k6-i { width: 64px; height: 64px; }
+.k6-cards button:hover:not(:disabled) { border-color: var(--orange); }
+.k6-cards button[aria-pressed="true"], .k6-cards .is-yes { border-color: #5f9139; background: #dff3cf; }
+.k6-cards .is-no { border-color: #d8412a; background: #ffe1d8; }
+.k6-cards button:disabled { opacity: .45; }
+.k6-vs strong { font: 800 42px/1 var(--font-head); }
+
+/* Модель, промпт, помічник */
+.k6-bars { display: grid; gap: 8px; margin-top: 12px; }
+.k6-bars > * { position: relative; display: flex; align-items: center; justify-content: space-between; overflow: hidden; width: 100%; min-height: 46px; padding: 6px 16px; border: 0; border-radius: 14px; background: #e4ddcd; color: #1C1A17; font-size: 18px; font-weight: 800; text-align: left; }
+.k6-bars b { position: absolute; inset: 0 auto 0 0; background: #a9d47f; transition: width .4s; }
+.k6-bars span, .k6-bars i { position: relative; font-style: normal; }
+.k6-bars button:hover { box-shadow: 0 0 0 4px var(--orange); }
+.k6-prompt { display: grid; gap: 6px; margin-bottom: 12px; padding: 12px; border-radius: 18px; background: #FAF8F3; color: #1C1A17; font-size: 17px; }
+.k6-prompt p { margin: 0; padding: 6px 12px; border-radius: 10px; }
+.k6-prompt p + p { border: 2px dashed #b9ae97; }
+.k6-prompt .is-on { border-style: solid; }
+.k6-prompt .c0 { border-color: #5f9139; background: #e4f2d6; }
+.k6-prompt .c1 { border-color: #3b83c4; background: #e0effa; }
+.k6-prompt .c2 { border-color: #d8412a; background: #ffe9e2; }
+.k6-prompt .c3 { border-color: #a35bb0; background: #f3e6f6; }
+.k6-power { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; font-size: 20px; }
+.k6-power div { flex: 1; height: 24px; overflow: hidden; border-radius: 12px; background: rgba(255, 255, 255, .25); }
+.k6-power div span { display: block; height: 100%; border-radius: 12px; background: linear-gradient(90deg, #ffb67a, #E8731C); transition: width .6s; }
+.k6-pick { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+.k6-pick button { min-height: 46px; padding: 6px 4px; border: 0; border-radius: 12px; background: #FAF8F3; color: #1C1A17; font-size: 16px; font-weight: 800; }
+.k6-pick button[aria-pressed="true"] { background: #ffd08a; box-shadow: 0 0 0 3px var(--orange); }
+
+/* Слід, голос, справа */
+.k6-trail { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 16px; border-radius: 18px; background: #FAF8F3; color: #1C1A17; }
+.k6-trail > span { flex: 1; min-width: 0; font-size: 15px; font-weight: 800; line-height: 1.2; text-align: center; }
+.gb-scene .k6-trail .k6-i { width: 64px; height: 64px; margin: 0 auto 4px; }
+.k6-trail i { font-size: 24px; font-style: normal; }
+.k6-wave { display: flex; align-items: center; gap: 5px; height: 60px; margin: 8px 0; }
+.k6-wave b { flex: 1; border-radius: 4px; background: var(--orange); }
+.k6-case { position: relative; display: flex; align-items: center; gap: 14px; min-height: 170px; margin-bottom: 12px; padding:  16px 16px 58px; border-radius: 18px; background: #ffe3a8; color: #1C1A17; }
+.gb-scene .k6-case > .k6-i { width: 110px; height: 110px; }
+.k6-case p { display: flex; align-items: center; gap: 8px; margin: 0; font-size: 20px; font-weight: 800; }
+.k6-stamp { position: absolute; right: 16px; bottom: 8px; padding: 4px 14px; border: 5px solid #d8412a; border-radius: 10px; background: #fffffff0; color: #b5301c; font: 800 24px var(--font-head); rotate: -8deg; }
+.k6-stamp.is-yes { border-color: #4F7A30; color: #33571a; }
+.k6-pane .k6-line { display: flex; gap: 10px; padding: 8px 4px; border-top: 2px solid #e4ddcd; }
+
+@media (max-width: 640px) {
+  .k6-two, .k6-cards:not(.k6-cards--3) { grid-template-columns: minmax(0, 1fr); }
+  .k6-two--keep { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .k6-cards--3 { gap: 6px; }
+  .k6-cards--3 button { padding: 8px 4px; font-size: 14px; }
+  .gb-scene .k6-cards--3 .k6-i { width: 52px; height: 52px; }
+  .gb-scene .k6-chat .k6-i, .gb-scene .k6-msg .k6-i { width: 38px; height: 38px; }
+  .k6-trail { flex-direction: column; }
+  .k6-trail > span { flex: none; display: flex; align-items: center; gap: 10px; }
+  .gb-scene .k6-trail .k6-i { width: 44px; height: 44px; margin: 0; }
+  .k6-trail i { rotate: 90deg; line-height: 1; }
+  .gb-scene .k6-case > .k6-i { width: 72px; height: 72px; }
+  .k6-case { padding-bottom: 60px; }
+  .k6-case p { font-size: 18px; }
+  .k6-case p .k6-i { display: none; }
+}
+@media (max-width: 640px) {
+  .k6-vs button { padding: 8px 1px; }
+  .k6-pick { gap: 6px; }
+  .k6-pick button { padding: 6px 1px; font-size: 13px; letter-spacing: -.2px; }
+  .k6-vs button b { font-size: 12.5px; letter-spacing: -.3px; }
+}
