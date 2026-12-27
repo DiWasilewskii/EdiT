@@ -1190,3 +1190,105 @@ button.vp-card:hover:not(:disabled) { translate: 0 -4px; }
   .vp-scene + .vp-tray .vp-card.is-wide .vp-pic { width: auto; height: auto; }
 }
 @media (prefers-reduced-motion: reduce) { .vp *, .vp-flip * { animation: none !important; transition: none !important; } }
+
+/* =====================================================================
+   ОБ'ЄМ: тривимірні сцени (js/scena.js), товсті картки, випуклі малюнки
+   Клас is-3d з'являється, коли 3D намальовано; без нього — пласке тло.
+   ===================================================================== */
+.vp-3d { position: absolute; inset: 0; z-index: -1; display: block; width: 100%; height: 100%; border-radius: inherit; pointer-events: none; animation: vp-3d .5s; }
+@keyframes vp-3d { from { opacity: 0; } }
+.vp-s3 { position: relative; isolation: isolate; border-radius: 28px; box-shadow: 0 0 0 5px rgba(255, 255, 255, .72), 0 30px 46px -22px rgba(12, 30, 20, .85); }
+.vp-s3 > .vp-3d { box-shadow: inset 0 0 40px rgba(20, 30, 40, .3); }
+.vp-s3.is-3d .vp-bg { display: none; }
+.vp-s3--train > .vp-3d, .vp-s3--basket > .vp-3d { background: linear-gradient(#4fa9e6, #a9dcf7 42%, #e9f7ea 56%); }
+.vp-s3--sky > .vp-3d { background: linear-gradient(#3f9be0, #9ad4f6 60%, #d9f0fb); }
+.vp-s3--rocket > .vp-3d { background: radial-gradient(at 25% 20%, #5b3f9c, transparent 55%), radial-gradient(at 80% 40%, #24508f, transparent 50%), linear-gradient(#0d1233, #2a2a62); }
+.vp-s3--stage > .vp-3d { background: #4a0f14; }
+.vp-s3--river > .vp-3d { background: #2c9cc4; }
+.vp-s3--panel { padding: 38px 40px; background: #2f6076; }
+.vp-s3--desk { padding: 28px 30px; background: #c08a52; }
+
+/* Те, що тепер тривимірне, з HTML прибираємо */
+.is-3d .vp-bin, .is-3d .vp-bin:hover { background: none !important; border-color: transparent; box-shadow: none !important; }
+.is-3d .vp-bin::before, .is-3d .vp-bin::after, .is-3d .vp-bins::after, .is-3d .vp-nose, .is-3d .vp-fire, .is-3d .vp-loco > svg, .is-3d .vp-slot::before, .is-3d .vp-cords { display: none !important; }
+.is-3d .vp-loco__t { left: 11px; top: 32px; width: 46px; height: 46px; border-radius: 50%; }
+.is-3d .vp-bin.is-over { scale: 1.07; }
+.vp-s3--rocket .vp-bins { padding-top: 142px; }
+.vp-s3--rocket .is-go .vp-bin { animation-name: vp-start; animation-duration: 3.6s; }
+@keyframes vp-start { 14% { transform: translate(3px, 2px); } 18% { transform: translate(-3px, 0); } 22% { transform: translate(2px, -6px); } 58% { transform: translateY(-1000px); } 62% { transform: translateY(-1000px); } 100% { transform: none; } }
+
+/* Картка — грубенька плитка з глянцем */
+.vp-card, .vp-flip__a, .vp-flip__b { border: 1px solid #fff; background: linear-gradient(165deg, #fff 30%, #f4ead2); box-shadow: inset 0 2px 1px #fff, inset 0 -4px 8px -3px rgba(150, 110, 50, .3), 0 1px 0 #efe2c2, 0 3px 0 #e2cfa3, 0 6px 0 #cdb581, 0 9px 0 #b3985f, 0 14px 10px -2px rgba(25, 20, 8, .32), 0 28px 30px -14px rgba(25, 20, 8, .5); }
+.vp-card { translate: 0 0; transition: translate .16s, rotate .2s, box-shadow .16s; }
+button.vp-card:hover:not(:disabled) { translate: 0 -6px; box-shadow: inset 0 2px 1px #fff, inset 0 -4px 8px -3px rgba(150, 110, 50, .3), 0 1px 0 #efe2c2, 0 3px 0 #e2cfa3, 0 6px 0 #cdb581, 0 9px 0 #b3985f, 0 22px 14px -2px rgba(25, 20, 8, .26), 0 42px 36px -14px rgba(25, 20, 8, .5); }
+button.vp-card:active:not(:disabled) { translate: 0 5px; }
+.vp-card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: linear-gradient(115deg, rgba(255, 255, 255, .75), transparent 28% 72%, rgba(255, 255, 255, .28)); pointer-events: none; }
+.vp-card.is-ok { box-shadow: 0 0 0 5px #7cc44f, 0 9px 0 5px #4b7d2b, 0 24px 26px -10px rgba(25, 20, 8, .5); }
+.vp-stage { perspective: 900px; }
+.vp-card.is-drag { box-shadow: inset 0 2px 1px #fff, 0 4px 0 #e2cfa3, 0 9px 0 #b3985f, 0 50px 40px -10px rgba(20, 16, 6, .45); }
+
+/* Випуклі малюнки: світло згори ліворуч (фільтр #vpObj — у js/vpravy.js) */
+.vp-card .vp-pic svg, .vp-tile .vp-pic svg, .vp-sign .vp-pic svg, .vp-say .vp-pic svg, .vp-flip .vp-pic svg { filter: url(#vpObj); }
+.vp-card.is-wide .vp-pic svg, .vp-tile.is-wide .vp-pic svg { filter: drop-shadow(0 4px 3px rgba(20, 20, 10, .3)); }
+
+/* Таблички на вагонах, ракетах і кошиках */
+.vp-sign { border: 1px solid #fff; background: linear-gradient(#fff, #f3ead3); box-shadow: inset 0 -3px 0 #dccb9f, 0 2px 0 #b99f66, 0 7px 10px -2px rgba(0, 0, 0, .45); }
+.vp-mini { background: linear-gradient(#fff, #f3ead3); box-shadow: 0 3px 0 #bda56d, 0 8px 8px -2px rgba(0, 0, 0, .45); }
+.vp-basket .vp-sign { margin: 4px 14px 0; }
+.vp-dots b { border-width: 0; box-shadow: inset 0 3px 4px rgba(0, 0, 0, .55), 0 0 0 3px rgba(255, 255, 255, .92), 0 4px 6px 2px rgba(0, 0, 0, .3); }
+.vp-dots .d { background: radial-gradient(at 35% 28%, #e3ffd0, #74c843 45%, #3f8a1d); box-shadow: 0 0 0 3px #fff, 0 0 14px 4px rgba(140, 230, 80, .8); }
+.vp-dots .x { background: radial-gradient(at 35% 28%, #fff0d8, #ffa63f 45%, #c96a10); box-shadow: 0 0 0 3px #fff, 0 4px 6px 2px rgba(0, 0, 0, .3); }
+.vp-dots { gap: 11px; }
+.vp-win { box-shadow: inset 0 -4px 0 #e4d3a6, 0 5px 0 #b99f66, 0 20px 26px -8px rgba(0, 0, 0, .5); }
+
+/* Кнопки «Правда» й «Неправда» */
+.vp-say { border: 0; color: #fff !important; text-shadow: 0 2px 2px rgba(0, 0, 0, .35); transition: translate .1s, box-shadow .1s, scale .15s; }
+.vp-say--yes { background: linear-gradient(#8edb58, #4c9a27); box-shadow: inset 0 3px 2px rgba(255, 255, 255, .7), inset 0 -4px 8px rgba(20, 60, 0, .35), 0 10px 0 #2f6b14, 0 22px 20px -6px rgba(0, 0, 0, .6); }
+.vp-say--no { background: linear-gradient(#ff8a70, #cf3a20); box-shadow: inset 0 3px 2px rgba(255, 255, 255, .6), inset 0 -4px 8px rgba(80, 10, 0, .35), 0 10px 0 #8d1f0c, 0 22px 20px -6px rgba(0, 0, 0, .6); }
+.vp-say:hover:not(:disabled) { translate: 0 -3px; }
+.vp-say:active:not(:disabled) { translate: 0 8px; box-shadow: inset 0 3px 6px rgba(0, 0, 0, .3), 0 2px 0 rgba(0, 0, 0, .5); }
+.vp-tf .vp-tf__btns { padding-bottom: 14px; }
+
+/* Плитки з розетками */
+.vp-tile { border-color: #fff; background: linear-gradient(170deg, #fff 35%, #f1e7cf); box-shadow: inset 0 -3px 6px -2px rgba(150, 110, 50, .3), 0 4px 0 #cdb581, 0 8px 0 #a98d54, 0 20px 18px -6px rgba(0, 0, 0, .55); }
+.vp-tile.is-ok { border-color: var(--c); box-shadow: inset 0 -3px 6px -2px rgba(150, 110, 50, .3), 0 4px 0 var(--c), 0 8px 0 color-mix(in srgb, var(--c) 65%, #000), 0 0 26px 2px color-mix(in srgb, var(--c) 70%, transparent); }
+.vp-wires > div { gap: 22px; }
+.vp-wires .vp-tile::after { width: 34px; height: 34px; top: calc(50% - 17px); border: 0; background: radial-gradient(#0b0a09 26%, #35322e 30% 42%, #e8edf0 46%, #8d999f 66%, #dfe5e8 70%); box-shadow: 0 4px 6px rgba(0, 0, 0, .55), inset 0 1px 1px #fff; }
+
+/* Пазли */
+.vp-puz .vp-row { filter: drop-shadow(0 2px 0 rgba(90, 55, 20, .55)) drop-shadow(0 5px 0 rgba(70, 40, 12, .45)) drop-shadow(0 12px 8px rgba(40, 20, 4, .45)); }
+.vp-puz .vp-tile, .vp-puz .vp-tile:hover { background: linear-gradient(170deg, color-mix(in srgb, var(--c) 34%, #fff), color-mix(in srgb, var(--c) 58%, #fff)); box-shadow: inset 0 3px 2px -1px rgba(255, 255, 255, .95), inset 0 -4px 5px -2px rgba(40, 20, 0, .28); }
+.vp-puz [data-side="л"]::after { background: linear-gradient(color-mix(in srgb, var(--c) 43%, #fff), color-mix(in srgb, var(--c) 51%, #fff)); }
+.vp-puz [data-side="п"]:not(.is-ok), .vp-puz [data-side="п"]:not(.is-ok):hover { background: linear-gradient(170deg, #fff, #f1e7cf); box-shadow: inset 0 3px 2px -1px #fff, inset 0 -5px 6px -2px rgba(120, 85, 30, .4); }
+.vp-gap { border: 0; background: rgba(60, 30, 8, .42); box-shadow: inset 0 6px 9px rgba(30, 14, 2, .65), inset 0 -2px 1px rgba(255, 235, 200, .4); color: rgba(255, 240, 215, .75); }
+.vp-row.is-over .vp-gap { background: rgba(255, 176, 90, .7); }
+.vp-s3--desk .vp-tray { background: linear-gradient(rgba(80, 42, 14, .55), rgba(110, 62, 24, .5)); box-shadow: inset 0 7px 12px rgba(30, 14, 2, .65), 0 2px 1px rgba(255, 235, 200, .5); }
+.vp-puz .vp-tray { gap: 20px 18px; padding: 22px 18px; }
+.vp-puz .vp-tray .vp-tile { filter: drop-shadow(0 4px 0 #a98d54) drop-shadow(0 9px 6px rgba(20, 10, 0, .5)); transition: translate .15s; }
+.vp-puz .vp-tray .vp-tile:hover { translate: 0 -5px; }
+.vp-scene + .vp-tray { background: linear-gradient(#8a562c, #b27a45); box-shadow: inset 0 8px 14px rgba(40, 18, 2, .6), 0 3px 0 #e6b780, 0 7px 0 #8a562c, 0 18px 20px -8px rgba(20, 30, 20, .6); }
+
+/* Порядок і речення */
+.is-3d .vp-slot > b { border-color: #fff; background: rgba(60, 40, 20, .4); box-shadow: inset 0 3px 6px rgba(0, 0, 0, .45), 0 2px 2px rgba(255, 255, 255, .35); text-shadow: 0 2px 3px rgba(0, 0, 0, .5); z-index: 1; }
+.is-3d .vp-slot.is-next > b { background: radial-gradient(at 35% 25%, #ffc58c, #e8731c 60%); }
+.is-3d .vp-slot.is-full > b { background: radial-gradient(at 35% 25%, #b5ea8c, #4c9a27 65%); }
+.vp-hero { filter: drop-shadow(0 9px 5px rgba(0, 0, 0, .4)); }
+.vp-s3--sky .vp-path { padding-bottom: 42px; }
+.vp-line { background: linear-gradient(#fffdf6, #f6ecd2); box-shadow: 0 2px 0 #e2cfa3, 0 5px 0 #fff7e2, 0 7px 0 #cdb581, 0 22px 20px -8px rgba(20, 10, 0, .6); }
+.vp-hole { border-style: solid; border-color: transparent; background: #ecd9ae; box-shadow: inset 0 4px 7px rgba(90, 60, 10, .5), inset 0 -1px 0 #fff; }
+.vp-hole.is-full { background: linear-gradient(#c8efa5, #93cf63); box-shadow: 0 4px 0 #5b9632, 0 9px 8px -2px rgba(0, 0, 0, .35); }
+
+/* Конфеті крутиться в просторі */
+.vp-fun { perspective: 700px; }
+.vp-fun i { background-image: linear-gradient(120deg, rgba(255, 255, 255, .65), transparent 60%); }
+@keyframes vp-fun { 0% { opacity: 1; transform: translateY(-20px); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate3d(var(--x), 440px, 120px) rotate3d(1, .6, .3, var(--r)); } }
+
+@container (max-width: 620px) {
+  .vp-s3--panel { padding: 24px 14px; }
+  .vp-s3--desk { padding: 14px 12px; }
+  .vp-s3--rocket .vp-bins { padding-top: 138px; }
+  .vp-puz .vp-tray { gap: 12px 8px; padding: 10px 8px 14px; }
+  .vp-river + .vp-tray, .vp-stairs + .vp-tray { gap: 14px 8px; padding: 10px 8px 16px; background: linear-gradient(#8a562c, #b27a45); }
+  .vp-s3--desk .vp-tray { background: #8a5a30; }
+  .vp-basket .vp-sign { margin: 4px 4px 0; }
+}

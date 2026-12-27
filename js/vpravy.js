@@ -86,6 +86,32 @@
     setTimeout(function () { к.remove(); }, 3200);
   }
 
+  /* Велика картка нахиляється за вказівником, як справжня табличка */
+  function нахиляти(місце) {
+    if (тихіше && тихіше.matches) return;
+    function рівно() { const к = місце.querySelector(".vp-card--big"); if (к) к.style.rotate = ""; }
+    місце.addEventListener("pointermove", function (e) {
+      const к = місце.querySelector(".vp-card--big");
+      if (!к || e.pointerType !== "mouse" || e.buttons) { рівно(); return; }
+      const р = місце.getBoundingClientRect(), x = (e.clientX - р.left - р.width / 2) / р.width * 2, y = (e.clientY - р.top - р.height / 2) / р.height * 2;
+      к.style.rotate = (-y).toFixed(2) + " " + (x + .001).toFixed(3) + " 0 " + (Math.min(1, Math.hypot(x, y)) * 16).toFixed(1) + "deg";
+    });
+    місце.addEventListener("pointerleave", рівно);
+    місце.addEventListener("pointerdown", рівно);
+  }
+
+  /* Фільтр «випуклий малюнок»: світлий край згори, темний знизу, тінь під ним */
+  function фільтр() {
+    if (document.getElementById("vpObj")) return;
+    document.body.insertAdjacentHTML("beforeend", '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="vpObj" x="-15%" y="-15%" width="130%" height="140%" color-interpolation-filters="sRGB">' +
+      '<feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="b"/>' +
+      '<feSpecularLighting in="b" surfaceScale="3.2" specularConstant=".75" specularExponent="22" lighting-color="#fff" result="s"><feDistantLight azimuth="235" elevation="48"/></feSpecularLighting>' +
+      '<feComposite in="s" in2="SourceAlpha" operator="in" result="s1"/>' +
+      '<feOffset in="b" dx="-2" dy="-3.5" result="o"/><feComposite in="SourceAlpha" in2="o" operator="out" result="e"/><feGaussianBlur in="e" stdDeviation="1.1" result="e1"/><feComposite in="e1" in2="SourceAlpha" operator="in" result="e2"/><feFlood flood-color="#1a1030" flood-opacity=".38"/><feComposite in2="e2" operator="in" result="d"/>' +
+      '<feDropShadow in="SourceGraphic" dx="0" dy="4" stdDeviation="2.4" flood-color="#1a1408" flood-opacity=".38" result="g"/>' +
+      '<feMerge><feMergeNode in="g"/><feMergeNode in="d"/><feMergeNode in="s1"/></feMerge></filter></svg>');
+  }
+
   /* Перетягування мишею або пальцем. Клацання теж працює: воно йде звичайним click.
      о.цілі — селектор місць, о.кинули(елемент, ціль), о.рух(елемент, x, y) — за потреби */
   function тягати(поле, що, о) {
@@ -157,6 +183,7 @@
         return '<button type="button" class="vp-bin" data-g="' + і + '" style="--c:' + колір + '">' + (клас === "rocket" ? '<span class="vp-nose" aria-hidden="true"></span>' : "") +
           '<span class="vp-sign">' + (м ? '<span class="vp-pic">' + м.svg + "</span>" : "") + "<b>" + безЗначка(назва) + '</b></span><span class="vp-in" aria-hidden="true"></span>' + (клас === "rocket" ? '<span class="vp-fire" aria-hidden="true"></span>' : "") + "</button>";
       }).join("") + "</div></div>";
+    г.сцена(г.поле.firstChild, сцена);
     const місце = г.поле.querySelector(".vp-stage"), точки = г.поле.querySelectorAll(".vp-dots b"), баки = г.поле.querySelector(".vp-bins");
     function картка() {
       const е = черга[н];
@@ -186,6 +213,7 @@
       г.кінець("Усе правильно! 🎉");
     }
     баки.addEventListener("click", function (e) { const б = e.target.closest(".vp-bin"); if (б && !б.disabled) покласти(б); });
+    нахиляти(місце);
     г.прибрати(тягати(г.поле, ".vp-card--big", { цілі: ".vp-bin", кинули: function (к, б, де) { покласти(б, де); } }));
     картка();
   };
@@ -203,6 +231,7 @@
       ? '<div class="vp-puz"><div class="vp-rows">' + ліві.map(function (п) { return '<div class="vp-row">' + плитка(п, "л") + '<span class="vp-gap" data-i="' + п.і + '" aria-hidden="true">?</span></div>'; }).join("") + '</div><div class="vp-tray">' + праві.map(function (п) { return плитка(п, "п"); }).join("") + "</div></div>"
       : '<div class="vp-wires"><svg class="vp-cords" aria-hidden="true"></svg><div>' + ліві.map(function (п) { return плитка(п, "л"); }).join("") + "</div><div>" + праві.map(function (п) { return плитка(п, "п"); }).join("") + "</div></div>";
     const дошка = г.поле.firstChild, шнури = г.поле.querySelector(".vp-cords");
+    const с3 = г.сцена(дошка, пазл ? "стіл" : "щит");
     const вибрані = { "л": null, "п": null }, готові = [];
     function знайти(бік, і) { return дошка.querySelector('.vp-tile[data-side="' + бік + '"][data-i="' + і + '"]'); }
 
@@ -212,9 +241,10 @@
       const в = Math.max(30, Math.abs(б[0] - а[0]) * .5) * (б[0] >= а[0] ? 1 : -1), d = "M" + а[0] + " " + а[1] + "C" + (а[0] + в) + " " + а[1] + " " + (б[0] - в) + " " + б[1] + " " + б[0] + " " + б[1];
       return '<g class="' + (клас || "") + '"><path d="' + d + '" stroke="#1C1A17" stroke-width="13" opacity=".25"/><path d="' + d + '" stroke="' + колір + '" stroke-width="9"/><path d="' + d + '" stroke="#fff" stroke-width="2.500" opacity=".5"/></g>';
     }
-    function малюй(ще) {
+    function малюй(ще, живий) {
       if (!шнури) return;
       шнури.innerHTML = готові.map(function (і) { return шнур(кінчик(знайти("л", і)), кінчик(знайти("п", і)), КОЛЬОРИ[і % 5]); }).join("") + (ще || "");
+      if (с3) с3.шнури(готові.map(function (і) { return { а: кінчик(знайти("л", і)), б: кінчик(знайти("п", і)), колір: КОЛЬОРИ[і % 5], готово: true }; }).concat(живий || []));
     }
     if (шнури && window.ResizeObserver) { const с2 = new ResizeObserver(function () { малюй(); }); с2.observe(дошка); г.прибрати(function () { с2.disconnect(); }); }
 
@@ -231,7 +261,7 @@
       вибрані["л"] = вибрані["п"] = null;
       if (л.dataset.i !== п.dataset.i) {
         if (де && пазл) прилетіти(п, де);
-        if (шнури) { малюй(шнур(кінчик(л), кінчик(п), "#d8412a", "is-bad")); г.пауза(function () { малюй(); }, 650); }
+        if (шнури) { малюй(шнур(кінчик(л), кінчик(п), "#d8412a", "is-bad"), { а: кінчик(л), б: кінчик(п), колір: "#d8412a" }); г.пауза(function () { малюй(); }, 650); }
         труснути(л); труснути(п);
         г.ні("Це не пара. Спробуй ще!");
         return;
@@ -257,7 +287,8 @@
       рух: пазл ? null : function (т, x, y) {
         if (!т) { малюй(); return; }
         const д = дошка.getBoundingClientRect(), а = кінчик(т), б = [x - д.left, y - д.top];
-        малюй(т.dataset.side === "л" ? шнур(а, б, т.style.getPropertyValue("--c")) : шнур(б, а, т.style.getPropertyValue("--c")));
+        const ліва = т.dataset.side === "л", к = т.style.getPropertyValue("--c").trim(), з = ліва ? а : б, до = ліва ? б : а;
+        малюй(шнур(з, до, к), { а: з, б: до, колір: к });
       },
       кинули: function (т, ц, де) {
         if (пазл) { const л = ц.querySelector('[data-side="л"]'); if (!л.disabled) звести(л, т, де); else прилетіти(т, де); return; }
@@ -276,6 +307,7 @@
       '<ol class="vp-path" style="--n:' + n + '">' + А.повтор(n, function (і) { return '<li class="vp-slot" style="--i:' + і + '"><b>' + (і + 1) + "</b></li>"; }) + "</ol>" +
       '<span class="vp-hero" aria-hidden="true">' + г.Д.тайгер("hello", "vp-hero__t") + "</span></div>" +
       '<div class="vp-tray vp-tray--cards">' + картки.map(function (к) { return '<button type="button" class="vp-card' + к.вид.клас + '" data-i="' + к.і + '" aria-label="' + атр(безЗначка(к.текст)) + '">' + к.вид.html + "</button>"; }).join("") + "</div>";
+    г.сцена(г.поле.firstChild, сходи ? "острови" : "річка");
     const сцена = г.поле.firstChild, місця = г.поле.querySelectorAll(".vp-slot"), герой = г.поле.querySelector(".vp-hero");
     function стати(без) {   // Тайгер стоїть на останньому складеному камінці
       const м = місця[Math.max(0, н - 1)].getBoundingClientRect(), п = сцена.getBoundingClientRect();
@@ -315,6 +347,7 @@
     let зроблено = 0, чекає = false;
     г.поле.innerHTML = '<div class="vp-scene vp-tf">' + ТЛО["кошики"] + крапки(n) + '<div class="vp-stage" aria-live="polite"></div>' +
       '<div class="vp-tf__btns"><button type="button" class="vp-say vp-say--yes" data-v="1"><span class="vp-pic">' + window.МАЛ("лайк").svg + '</span>Правда</button><button type="button" class="vp-say vp-say--no" data-v="0"><span class="vp-pic">' + window.МАЛ("дизлайк").svg + "</span>Неправда</button></div></div>";
+    г.сцена(г.поле.firstChild, "театр");
     const місце = г.поле.querySelector(".vp-stage"), точки = г.поле.querySelectorAll(".vp-dots b"), кнопки = г.поле.querySelectorAll(".vp-say");
     function картка() {
       чекає = false;
@@ -339,6 +372,7 @@
       if (б && !б.disabled) відповісти(б.dataset.v === "1");
       else if (e.target.closest(".vp-next")) картка();
     });
+    нахиляти(місце);
     г.прибрати(тягати(г.поле, ".vp-card--say:not(:has(.vp-stamp))", { цілі: ".vp-say", кинули: function (к, б) { відповісти(б.dataset.v === "1"); } }));
     картка();
   };
@@ -349,6 +383,7 @@
     const набір = г.Д.перемішати(с.слова.map(function (т, і) { return { т: т, вид: вид(мал[і], т) }; }));
     г.поле.innerHTML = '<p class="vp-line">' + частини.map(function (ч, і) { return ч + (і < частини.length - 1 ? '<span class="vp-hole" data-i="' + і + '"><span class="vp-sr">пропуск</span></span>' : ""); }).join("") + "</p>" +
       '<div class="vp-tray vp-tray--cards">' + набір.map(function (е) { return '<button type="button" class="vp-card' + е.вид.клас + '" data-t="' + атр(е.т) + '" aria-label="' + атр(е.т) + '">' + е.вид.html + "</button>"; }).join("") + "</div>";
+    г.сцена(г.поле, "стіл");
     function вставити(к, діра, де) {
       діра = діра || г.поле.querySelector(".vp-hole:not(.is-full)");
       if (!діра || діра.classList.contains("is-full")) return;
@@ -373,6 +408,7 @@
       const в = вид(мал[і], т);
       return '<button type="button" class="vp-card option' + в.клас + '" data-v="' + і + '">' + в.html + "</button>";
     }).join("") + "</div>";
+    г.сцена(г.поле, "стіл");
     г.поле.addEventListener("click", function (e) {
       const к = e.target.closest(".option");
       if (!к || к.disabled) return;
@@ -399,6 +435,7 @@
   window.НАОЧНІ = {
     має: function (с) { return !!(с.мал && window.МАЛ && (ІГРИ[с.тип] || с.тип === "картки")); },
     почати: function (с, el, готово, Д) {
+      фільтр();
       if (с.тип === "картки") { картки(с, el); return; }
       const підпис = { "сортування": "Перетягни картку або натисни, куди її покласти.", "пари": вигляд(с, 2) ? "Склади пазли: перетягни шматочок до його пари." : "З'єднай дротом: натисни картку, а потім її пару.", "порядок": "Натискай картки по черзі: перша, друга, третя…", "правда": "Прочитай картку і натисни кнопку.", "пропуск": "Вибери картку, щоб вставити слово.", "вибір": "Вибери картку." }[с.тип];
       el.innerHTML = Д.заголовок({ завдання: с.завдання || с.питання }) + '<p class="slide__hint">' + підпис + '</p><div class="vp"></div><p class="feedback" aria-live="polite"></p>';
@@ -413,6 +450,7 @@
         коробка.innerHTML = '<div class="vp-play"></div>';
         ІГРИ[с.тип](с, {
           поле: коробка.firstChild, Д: Д,
+          сцена: function (ел, вид) { const с3 = window.СЦЕНА ? СЦЕНА.додати(ел, вид) : null; if (с3) прибирання.push(с3.прибрати); return с3; },
           прибрати: function (ф) { прибирання.push(ф); },
           пауза: function (ф, мс) { const т = setTimeout(ф, мс); прибирання.push(function () { clearTimeout(т); }); },
           так: function (т) { сказати(" feedback--ok", т); },
