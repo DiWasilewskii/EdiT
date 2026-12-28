@@ -2048,3 +2048,29 @@ button.vp-card:active:not(:disabled) { translate: 0 5px; }
   .p9-coms code { font-size: 16px; }
 }
 .k8-bins--4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+
+/* ---------- Веброзробка (js/games-veb.js) ---------- */
+.wv-url { display: flex; flex-wrap: wrap; gap: 8px; }
+.wv-url button { flex: 1 1 auto; display: grid; gap: 4px; justify-items: center; min-height: 84px; padding: 12px; border: 0; border-radius: 16px; background: #FAF8F3; color: #1C1A17; font: inherit; }
+.wv-url button:hover { background: #ffe3c7; }
+.wv-url button.is-ok { background: #c5e8a5; }
+.wv-url code { background: none; color: inherit; font-size: 22px; font-weight: 700; overflow-wrap: anywhere; }
+.wv-url small { font-size: 16px; }
+.wv-body { padding: 16px; font-size: 18px; }
+.wv-body h4 { margin: 0 0 8px; font-size: 25px; }
+.wv-body p { margin: 0 0 8px; }
+.wv-build svg { display: block; width: 100%; max-width: 400px; margin: 0 auto 14px; }
+.wv-site { max-width: 100%; margin: 0 auto; background: #fff; transition: max-width .4s; }
+.wv-site.is-phone { max-width: 230px; border-inline: 8px solid #37322b; }
+.wv-hero { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+.wv-hero strong { flex: 1 1 150px; line-height: 1.15; overflow-wrap: anywhere; }
+.wv-pic { flex: none; width: 84px; height: 84px; }
+.wv-pic svg { display: block; width: 100%; height: 100%; }
+.wv-sec { display: grid; justify-items: start; }
+.wv-sample { display: grid; gap: 4px; padding: 24px 18px; border-radius: 16px; font-size: 19px; text-align: center; }
+.wv-sample b { font-size: 24px; }
+.wv-ratio { margin: 12px 0 0; padding: 10px 16px; border-radius: 14px; background: #a8321f; color: #fff; text-align: center; }
+.wv-ratio.is-ok { background: #477028; }
+@media (prefers-reduced-motion: reduce) { .wv-site { transition: none; } }
+.k7-range + .w9-win, .k7-range + .wv-sample, .gb-scene > .k7-range + svg { margin-top: 12px; }
