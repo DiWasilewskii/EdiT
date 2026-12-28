@@ -18,15 +18,17 @@
 
   /* ---------- Редактор ---------- */
   function номери(код, біда) { return код.split("\n").map(function (_, і) { return "<b" + (біда === і + 1 ? ' class="is-bad"' : "") + ">" + (і + 1) + "</b>"; }).join(""); }
-  function редактор(назва, код, біда) {
-    return '<div class="py-ed"><div class="py-num" aria-hidden="true">' + номери(код, біда) + '</div><div class="py-wrap"><pre aria-hidden="true">' + П.розмітка(код) + '\n</pre><textarea class="py-ta" data-i="' + назва + '" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-label="Код програми. Tab додає відступ, Escape і Tab — вийти з поля">\n' + esc(код) + "</textarea></div></div>";
+  /* мова — "html" чи "sql": кольори з window.РОЗМІТКА (js/games-9-web.js, js/games-9-dani.js) */
+  function фарбуй(код, мова) { return (мова && window.РОЗМІТКА && window.РОЗМІТКА[мова] || П.розмітка)(код); }
+  function редактор(назва, код, біда, мова) {
+    return '<div class="py-ed"><div class="py-num" aria-hidden="true">' + номери(код, біда) + '</div><div class="py-wrap"><pre aria-hidden="true">' + фарбуй(код, мова) + '\n</pre><textarea class="py-ta" data-i="' + назва + '"' + (мова ? ' data-mova="' + мова + '"' : "") + ' spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" wrap="off" aria-label="Код програми. Tab додає відступ, Escape і Tab — вийти з поля">\n' + esc(код) + "</textarea></div></div>";
   }
   function показ(код) { return '<pre class="py-show">' + П.розмітка(код) + "</pre>"; }
   let вийти = false;   // Escape, а потім Tab — перейти далі клавіатурою
   document.addEventListener("input", function (e) {
     const п = e.target;
     if (!п.classList || !п.classList.contains("py-ta")) return;
-    п.previousElementSibling.innerHTML = П.розмітка(п.value) + "\n";
+    п.previousElementSibling.innerHTML = фарбуй(п.value, п.dataset.mova) + "\n";
     п.closest(".py-ed").querySelector(".py-num").innerHTML = номери(п.value);
   });
   function вставити(п, що) { п.setRangeText(що, п.selectionStart, п.selectionEnd, "end"); п.dispatchEvent(new Event("input", { bubbles: true })); }
@@ -47,7 +49,7 @@
     } else if (e.key === "Enter") {   // новий рядок продовжує відступ, а після двокрапки — глибший
       e.preventDefault();
       const р = п.value.slice(п.value.lastIndexOf("\n", п.selectionStart - 1) + 1, п.selectionStart);
-      вставити(п, "\n" + р.match(/^ */)[0] + (/:\s*(#.*)?$/.test(р) ? "    " : ""));
+      вставити(п, "\n" + р.match(/^ */)[0] + ((п.dataset.mova ? /\{\s*$/ : /:\s*(#.*)?$/).test(р) ? "    " : ""));
     }
     if (e.key !== "Shift") вийти = false;
   });
@@ -108,13 +110,32 @@
     с.живо = false;
     return редактор(назва, с.поля[назва], р && р.помилка && с.поля[назва] === р.код ? р.помилка.рядок : 0) +
       '<div class="py-bar">' + кн("пуск", назва, "▶ Запустити", { кл: "py-run" }) + ["    ", ":", '"', "(", ")", "="].map(function (з) { return '<button type="button" data-py="' + esc(з) + '" aria-label="' + (з === "    " ? "Відступ" : з === '"' ? "Лапки" : з) + '">' + (з === "    " ? "⇥" : esc(з)) + "</button>"; }).join("") + "</div>" +
-      (ціль || р && р.черепаха ? полотно(р, ціль, живо) : "") + (ціль && !р ? "" : консоль(с, р));
+      (р && р.вікно ? window.ТКІНТЕР.html(р) + забуте(р) : "") +
+      (ціль || р && р.черепаха ? полотно(р, ціль, живо) : "") + (ціль && !р || р && р.вікно && !р.вивід && !р.помилка && р.чекає === null ? "" : консоль(с, р));
   }
+  /* Вікно tkinter: клацання, список, шкала, повідомлення (js/tkinter.js) */
+  function забуте(р) { const з = !р.помилка && window.ТКІНТЕР.забуті(р)[0]; return з ? '<p class="k6-note">Об\'єкт ' + з.вид + " створено, але не поставлено у вікно. Додай .pack()</p>" : ""; }
+  function уВікні(що) {
+    return function (з, с) {
+      const р = с.рез[с.тепер], Т = window.ТКІНТЕР;
+      if (!р || !р.вікно) return;
+      const поля = Т.усі(р.вікно).filter(function (в) { return в.вид === "Entry"; });
+      поля.forEach(function (в) { if (с.поля["вп" + в.id] !== undefined) Т.подія(р, "поле", в.id, с.поля["вп" + в.id]); });
+      if (що === "пункт") { const п = з.split("_"); Т.подія(р, що, п[0], п[1]); }
+      else if (що === "enter") { const п = document.activeElement; Т.подія(р, що, п && п.dataset.tk || (поля[0] || {}).id); }
+      else Т.подія(р, що, з);
+      поля.forEach(function (в) { delete с.поля["вп" + в.id]; });
+    };
+  }
+  function цеПодія(д) { return д === "пуск" || д === "ввести" || /^в([ксгхе]|ш\d+)$/.test(д); }
   const дії = {
+    вк: уВікні("кнопка"), вс: уВікні("пункт"), вг: уВікні("гаразд"), вх: уВікні("закрити"), ве: уВікні("enter"),
     пуск: function (назва, с) { с.ввід[назва] = []; виконай(с, назва); },
     ввести: function (_, с) { const н = с.тепер; с.ввід[н].push(с.поля.ввід || ""); виконай(с, н); }
   };
+  for (let і = 1; і < 100; і++) дії["вш" + і] = (function (id) { return function (з, с) { const р = с.рез[с.тепер]; if (р && р.вікно) window.ТКІНТЕР.подія(р, "шкала", id, з); }; })(і);
   function виконай(с, назва) {
+    Object.keys(с.поля).forEach(function (к) { if (/^вп\d/.test(к)) delete с.поля[к]; });
     с.тепер = назва; с.поля.ввід = ""; с.живо = true;
     с.рез[назва] = П.запуск(с.поля[назва], { ввід: с.ввід[назва], зерно: с.зерно });
     с.рез[назва].код = с.поля[назва];
@@ -125,7 +146,7 @@
 
   function пітон(о) {
     return Д6.гра({
-      початок: о.початок, фінал: о.фінал, стан: новий, дії: дії,
+      початок: о.початок, фінал: о.фінал, стан: новий, дії: о.дії ? Object.assign({}, дії, о.дії) : дії,
       малюй: function (с) {
         const к = о.кроки[с.н];
         if (к.малюй) return к.малюй(с);
@@ -142,17 +163,18 @@
           пауза: к.пауза || (к.ціль ? 3000 : 1500),
           так: function (с, д) {
             const р = с.рез["к" + с.н];
-            if (д !== "пуск" && д !== "ввести" || !р || р.помилка || р.чекає !== null) return false;
+            if (!цеПодія(д) || !р || р.помилка || р.чекає !== null) return false;
             const код = р.код, спробуй = function (ввід, інший) { return П.запуск(інший || код, { ввід: ввід }); };
             const в = к.ціль && !збіг(р.слід, к.слід) ? (р.слід.length ? к.майже || "Малюнок ще не збігається з помаранчевим зразком." : "Черепашка нічого не намалювала.") : к.чи ? к.чи(р, код, спробуй) : true;
             слово = в === true ? "" : в;
             return в === true;
           },
-          ні: function (с, д) { return д === "пуск" || д === "ввести" ? невдача(с.рез["к" + с.н], слово || "Ще не те. Спробуй іще.") : null; }
+          ні: function (с, д) { return цеПодія(д) ? невдача(с.рез["к" + с.н], слово || "Ще не те. Спробуй іще.") : null; }
         });
       })
     });
   }
+  ІГРИ.деталіПітон = { пітон: пітон, показ: показ, редактор: редактор };
   function рядкиВиводу(р) { return р.вивід.trim().split("\n").map(function (х) { return х.trim(); }); }
   function кінець(р) { return р.помилка || р.чекає !== null ? null : рядкиВиводу(р).pop(); }
 
@@ -166,11 +188,11 @@
     return Д4.гра({
       початок: "Тут можна пробувати все. Зламати нічого не вийде!", фінал: "Програма працює. Змінюй її далі, скільки хочеш.", вільно: true,
       стан: function () { const с = новий(); if (збережено) с.перший = збережено; збережено = null; return с; },
-      дії: { пуск: function (н, с) { дії.пуск(н, с); try { localStorage.setItem(ключ, с.поля[н]); } catch (п) { /* сховище вимкнено */ } }, ввести: дії.ввести },
+      дії: Object.assign({}, дії, { пуск: function (н, с) { дії.пуск(н, с); try { localStorage.setItem(ключ, с.поля[н]); } catch (п) { /* сховище вимкнено */ } } }),
       малюй: function (с) { return майстерня(с, "вільно", с.перший || сл.код, null); },
       цілі: [{ т: сл.завдання || "Зміни програму й запусти її", п: сл.підказка || "Зміни хоча б один рядок. Натисни «Запустити» або Ctrl+Enter.", о: "Працює!",
-        так: function (с, д) { const р = с.рез["вільно"]; return (д === "пуск" || д === "ввести") && !!р && !р.помилка && р.чекає === null && р.код.trim() !== сл.код.trim(); },
-        ні: function (с, д) { return д === "пуск" || д === "ввести" ? невдача(с.рез["вільно"], "Запустилося! Тепер зміни щось по-своєму.") : null; } }]
+        так: function (с, д) { const р = с.рез["вільно"]; return цеПодія(д) && !!р && !р.помилка && р.чекає === null && р.код.trim() !== сл.код.trim(); },
+        ні: function (с, д) { return цеПодія(д) ? невдача(с.рез["вільно"], "Запустилося! Тепер зміни щось по-своєму.") : null; } }]
     })(el, готово, прибрати);
   };
 

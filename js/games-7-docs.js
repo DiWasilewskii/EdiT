@@ -18,7 +18,7 @@
   }
   /* Повзунок: дія викликається під час руху, значення — с.поля[назва] */
   function повзунок(с, назва, підпис, від, до, крок, зн) {
-    return '<label class="k7-range"><span>' + підпис + " <b>" + зн + '</b></span><input type="range" data-i="' + назва + '" min="' + від + '" max="' + до + '" step="' + крок + '" value="' + parseFloat(зн) + '" aria-label="' + esc(підпис) + '"></label>';
+    return '<label class="k7-range"><span>' + підпис + " <b>" + зн + '</b></span><input type="range" data-i="' + назва + '" min="' + від + '" max="' + до + '" step="' + крок + '" value="' + parseFloat(String(зн).replace(",", ".").replace("−", "-")) + '" aria-label="' + esc(підпис) + '"></label>';
   }
   /* Ряд перемикачів: [[значення, напис], …] */
   function вмикачі(дія, список, так) { return '<div class="k6-tools">' + список.map(function (р) { return кн(дія, р[0], р[1], { так: так(р[0]) }); }).join("") + "</div>"; }

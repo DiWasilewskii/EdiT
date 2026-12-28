@@ -37,6 +37,26 @@
     return '<div class="g3-shelf ' + (клас || "") + '">' + список.map(function (р, і) { return р ? кн(дія, і, svg(120, 110, р[1]) + р[0], о ? о(і) : {}) : ""; }).join("") + "</div>";
   }
 
+  /* Перемальовує все, крім повзунка, який саме тягнуть: заміна елемента обірвала б рух */
+  function довкола(сцена, html, повзунок) {
+    const нове = document.createElement("div");
+    нове.innerHTML = html;
+    const пара = нове.querySelector('input[data-i="' + повзунок.dataset.i + '"]');
+    if (!пара || пара.type !== "range") return false;
+    (function крок(старе, свіже) {
+      let а = повзунок, б = пара;
+      while (а.parentNode !== старе) а = а.parentNode;
+      while (б.parentNode !== свіже) б = б.parentNode;
+      while (старе.firstChild !== а) старе.firstChild.remove();
+      while (старе.lastChild !== а) старе.lastChild.remove();
+      while (свіже.firstChild !== б) старе.insertBefore(свіже.firstChild, а);
+      while (б.nextSibling) старе.appendChild(б.nextSibling);
+      if (а === повзунок || б === пара) return;
+      Array.from(б.attributes).forEach(function (х) { if (а.getAttribute(х.name) !== х.value) а.setAttribute(х.name, х.value); });
+      крок(а, б);
+    })(сцена, нове);
+    return true;
+  }
   function гра(о) {
     return function (el, готово, прибрати) {
       let с = null, д = null, таймери = [];
@@ -48,8 +68,12 @@
         if (а && д.сцена.contains(а)) шлях = а.dataset.u !== undefined ? '[data-u="' + а.dataset.u + '"]' : а.dataset.i ? '[data-i="' + а.dataset.i + '"]' : а.dataset.a ? '[data-a="' + а.dataset.a + '"][data-z="' + CSS.escape(а.dataset.z || "") + '"]' : "";
         /* те, що вже було на екрані, вдруге не «вистрибує» */
         const було = Array.from(д.сцена.querySelectorAll(".pop, .was"), function (е) { return е.innerHTML; });
-        д.сцена.innerHTML = о.малюй(с, д);
+        const код = д.сцена.querySelector(".py-ed"), гортання = код ? код.scrollTop : 0;   // довга програма не стрибає на початок
+        const тягнуть = а && а.type === "range" && д.сцена.contains(а) ? а : null;
+        if (!тягнуть || !довкола(д.сцена, о.малюй(с, д), тягнуть)) д.сцена.innerHTML = о.малюй(с, д);
         д.сцена.querySelectorAll(".pop").forEach(function (е) { if (було.indexOf(е.innerHTML) !== -1) { е.classList.remove("pop"); е.classList.add("was"); } });
+        const кодТепер = гортання && д.сцена.querySelector(".py-ed");
+        if (кодТепер) кодТепер.scrollTop = гортання;
         const знов = шлях && д.сцена.querySelector(шлях);
         if (знов) знов.focus({ preventScroll: true });
         if (о.після) о.після(с, д);

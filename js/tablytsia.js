@@ -7,7 +7,8 @@
    ТАБЛ.показ(значення) — як це видно в клітинці
 
    Уміє: + - * / ^, порівняння, & , діапазони, $ в адресах,
-   SUM, AVERAGE, MAX, MIN, COUNT, COUNTA, IF, AND, OR, NOT, ROUND.
+   SUM, AVERAGE, MAX, MIN, COUNT, COUNTA, IF, AND, OR, NOT, ROUND,
+   COUNTIF, SUMIF, MEDIAN, FORECAST, CORREL.
    ===================================================================== */
 (function () {
   "use strict";
@@ -19,7 +20,7 @@
   function чиста(ф) {
     return String(ф || "").trim().split(/("[^"]*")/).map(function (ч, і) {
       if (і % 2) return ч;
-      ч = ч.toUpperCase().replace(/[«»“”„]/g, '"').replace(/\s+/g, "").replace(/СУММ|СУМ/g, "SUM");
+      ч = ч.toUpperCase().replace(/[«»“”„]/g, '"').replace(/\s+/g, "").replace(/СУММ|СУМ/g, "SUM").replace(/FORECAST\.LINEAR/g, "FORECAST");
       return ч.replace(/[A-ZА-ЯІЇЄҐ_\d]+/g, function (с) { return /^[A-ZАВСЕНКМОРТХІ_\d]+$/.test(с) ? с.replace(/[АВСЕНКМОРТХІ]/g, function (л) { return СХОЖІ[л]; }) : с; }).replace(/[×]/g, "*").replace(/[−–—]/g, "-");
     }).join("");
   }
@@ -99,6 +100,25 @@
         case "AVERAGE": if (!числа.length) біда("#DIV/0!"); return числа.reduce(function (а, б) { return а + ч(б); }, 0) / числа.length;
         case "MAX": return числа.length ? Math.max.apply(null, числа.map(ч)) : 0;
         case "MIN": return числа.length ? Math.min.apply(null, числа.map(ч)) : 0;
+        case "MEDIAN": { const м = числа.map(ч).sort(function (а, б) { return а - б; }), n = м.length; if (!n) біда("#VALUE!"); return n % 2 ? м[(n - 1) / 2] : (м[n / 2 - 1] + м[n / 2]) / 2; }
+        case "COUNTIF": case "SUMIF": {
+          const сума = ф === "SUMIF";
+          if (!арг[0] || !арг[0].м || арг.length < 2 || арг.length > (сума ? 3 : 2)) біда("#ERROR!");
+          const о = String(одне(арг[1])).match(/^(<=|>=|<>|<|>|=)?(.*)$/), що = о[2].trim().toLowerCase(), n = /^-?\d+([.,]\d+)?$/.test(що) ? parseFloat(що.replace(",", ".")) : null, знак = о[1] || "=";
+          function підходить(з) { if (n !== null) { if (typeof з !== "number") return знак === "<>"; return знак === "=" ? з === n : знак === "<>" ? з !== n : знак === "<" ? з < n : знак === ">" ? з > n : знак === "<=" ? з <= n : з >= n; } const т = String(з).toLowerCase(); return знак === "<>" ? т !== що : т === що; }
+          const звідки = сума ? (арг[2] || арг[0]).м : null;
+          if (сума && !звідки) біда("#ERROR!");
+          return арг[0].м.reduce(function (р, з, j) { return підходить(з) ? р + (сума ? (typeof звідки[j] === "number" ? звідки[j] : 0) : 1) : р; }, 0);
+        }
+        case "FORECAST": case "CORREL": {
+          const к = ф === "CORREL" ? 0 : 1, y = (арг[к] || {}).м, x = (арг[к + 1] || {}).м;
+          if (!x || !y || x.length !== y.length || x.length < 2) біда(x && y ? "#N/A" : "#ERROR!");
+          const mx = x.reduce(function (а, б) { return а + ч(б); }, 0) / x.length, my = y.reduce(function (а, б) { return а + ч(б); }, 0) / y.length;
+          let xy = 0, xx = 0, yy = 0;
+          x.forEach(function (_, j) { const а = ч(x[j]) - mx, б = ч(y[j]) - my; xy += а * б; xx += а * а; yy += б * б; });
+          if (!xx || !к && !yy) біда("#DIV/0!");
+          return к ? my + xy / xx * (ч(одне(арг[0])) - mx) : xy / Math.sqrt(xx * yy);
+        }
         case "COUNT": return числа.filter(function (з) { return typeof з === "number"; }).length;
         case "COUNTA": return усі.filter(function (з) { return з !== ""; }).length;
         case "IF": if (арг.length < 2 || арг.length > 3) біда("#ERROR!"); return одне(арг[0]) ? одне(арг[1]) : одне(арг[2]);
