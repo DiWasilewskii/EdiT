@@ -1303,7 +1303,7 @@ body.vik-7-9 .topic-card__icon { background: var(--savanna-lt); }
 /* Підвал не ховається під кнопкою помічника */
 .footer .footer__inner { padding-right: 112px; }
 @media (max-width: 520px) {
-  .footer .footer__inner { padding-right: 0; }   /* лого й YouTube по центру — Тайгер у кутку їм не заважає */
+  .footer .footer__inner { padding-right: 0; }   /* лого й кнопки по центру — Тайгер у кутку їм не заважає */
 }
 
 /* =====================================================================

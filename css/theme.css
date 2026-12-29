@@ -802,25 +802,40 @@ body.vik-7-9 .topic-card { background: var(--glass); border: 1px solid var(--gla
   color: transparent;
   -webkit-text-fill-color: transparent;
 }
-/* Кнопка YouTube — червона, як у самого YouTube */
-.footer__yt {
+/* Кнопки праворуч: YouTube і підтримка платформи */
+.footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+/* Світле скло, як у кнопки «Меню»; висота в усіх однакова */
+.footer__btn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 38px;
+  padding: 0 14px 0 5px;
+  border: 1px solid var(--glass-line);
   border-radius: 999px;
-  background: #E62117;
-  color: #FAF8F3;
-  font: 700 .85rem var(--font-body);
+  background: var(--glass-strong);
+  color: var(--jungle);
+  font: 700 .9rem/1 var(--font-body);
   text-decoration: none;
-  box-shadow: 0 6px 14px -8px rgba(230, 33, 23, .8);
-  transition: transform .15s, filter .15s;
+  box-shadow: 0 4px 14px -6px rgba(0, 0, 0, .45), inset 0 0 0 1px var(--glass-edge);
+  transition: background .2s, transform .15s;
 }
-.footer__yt .ico { width: 18px; height: 18px; }
-.footer__yt:hover { transform: translateY(-2px); filter: brightness(1.08); }
-.footer__yt:focus-visible, .footer__brand:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
+/* Круглий значок — у кольорі самого сервісу */
+.footer__btn .ico { box-sizing: border-box; width: 28px; height: 28px; padding: 5px; border-radius: 50%; }
+.footer__yt .ico { background: #E62117; }
+.footer__patreon .ico { background: var(--orange); }
+.footer__mono .ico { background: #111; }
+.footer__btn:hover { background: #fff; transform: translateY(-2px); }
+.footer__btn:focus-visible, .footer__brand:focus-visible { outline: 3px solid var(--orange); outline-offset: 3px; }
 @media (max-width: 520px) {
-  .footer__inner { flex-direction: column; text-align: center; }
+  /* Кнопки над лого — щоб Тайгер у кутку їх не закривав */
+  .footer__inner { flex-direction: column-reverse; gap: 28px; text-align: center; padding-bottom: 20px; }
   .footer__brand { align-items: center; }
 }
 .footer::before {
