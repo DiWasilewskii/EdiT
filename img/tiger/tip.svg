@@ -28,12 +28,12 @@
 <path id="Vector_19" d="M343 333L365 320C378 330 376 346 366 357L349 372C340 377 333 371 336 364C325 367 320 359 326 351L343 333Z" fill="#E8731C" stroke-width="7" stroke-linejoin="round" stroke="#1C1A17"/>
 <path id="Vector_20" d="M349 347C355 350 357 356 352 361L342 372C335 374 332 369 336 364C325 367 320 359 326 351L332 345" fill="#FAF8F3" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" stroke="#1C1A17"/>
 </g>
-<g id="tip-paw">
-<!-- Виправлена лапа: кулак, піднятий лише вказівний палець -->
-<path id="finger" d="M110 186L109 142C109 133 114 128 120 128C126 128 131 133 131 142L132 186Z" fill="#E8731C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke="#1C1A17"/>
-<path id="finger-tip" d="M109.5 150L109 142C109 133 114 128 120 128C126 128 131 133 131 142L131 150Z" fill="#FAF8F3" stroke-width="6" stroke-linejoin="round" stroke="#1C1A17"/>
-<rect id="fist" x="104" y="176" width="58" height="52" rx="20" fill="#E8731C" stroke-width="7" stroke-linejoin="round" stroke="#1C1A17"/>
-<path id="fist-lines" d="M136 184C145 182 153 185 156 192M136 198C145 196 153 199 156 206M109 206C119 200 131 202 135 214" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" stroke="#1C1A17"/>
+<g id="tip-paw" transform="translate(133 234) scale(-.85 .85) translate(-378 -253)">
+<!-- Розкрита лапа (як у hello.svg): один піднятий палець схожий на непристойний жест -->
+<path id="Vector_11" d="M355 252L361 224C351 212 341 197 348 190C354 184 362 191 369 197L365 164C364 154 370 149 377 152C383 154 385 169 388 179L391 146C392 137 401 136 406 141C410 146 405 169 406 180L417 154C421 145 431 148 432 155C433 163 422 184 420 194C428 185 435 180 441 185C450 195 431 216 419 228L401 254L355 252Z" fill="#E8731C" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" stroke="#1C1A17"/>
+<path id="Vector_12" d="M366 164C365 154 370 151 376 154C380 156 382 163 383 169L368 174L366 164ZM391 160L393 147C394 139 401 140 403 144V161L391 160ZM412 169L419 155C422 149 429 151 429 156L424 173L412 169Z" fill="#FAF8F3"/>
+<path id="Vector_13" d="M375 209C379 201 395 200 402 209C407 216 403 228 392 231C379 234 369 220 375 209Z" fill="#FAF8F3"/>
+<path id="Vector_14" d="M369 197L375 205" stroke-width="5" stroke-linecap="round" stroke="#1C1A17"/>
 </g>
 <g id="ears">
 <path id="Vector_24" d="M190 116C167 111 157 90 170 74C185 58 211 73 216 92L190 116Z" fill="#E8731C" stroke-width="7" stroke="#1C1A17"/>
